@@ -6,7 +6,7 @@ For requested discovery, get the exact target URL and compare it with the active
 
 Collect only metadata needed for this demo. Record the target URL, tenant/environment identifiers if returned by trusted tools, organization ID, verified type, identity status, detected tables, field metadata, available actions, source and time. Mark unavailable values `unknown` rather than guessing. No record contents unless strictly needed and explicitly authorized. Do not copy profile into personal GitHub. A change in connection, identity, URL or environment invalidates the profile and any mappings, IDs and approvals.
 
-Use the results to adapt the offline bundle and setup instructions. In this version hosted operations are read-only. If the connector is absent, mismatched, not authorized, or cannot verify an attribute, tell the user and offer file-only output. Never silently select a different environment. No native publication, writes or cleanup from the shared plugin. For a developer-operated experiment, see the source repository's local adapter guide; it is not part of this hosted workflow.
+Use the results to adapt the offline bundle and setup instructions. When the user explicitly requests deployment, follow `references/native-deployment.md` (relative to the skill root). Verify every connector independently, including the Customer Insights plugin's environment selector. Native create-only operations are experimental and conditional on available official host tools, independent target checks and explicit approvals. If any check fails, return file-only output. Never silently select another environment, publish or delete. Local authenticated adapters remain source-only.
 
 Sources:
 - https://learn.microsoft.com/en-us/copilot/cowork/dataverse-plugin

@@ -16,7 +16,7 @@ class PackagingTests(unittest.TestCase):
                 raw=z.read(name); self.assertEqual(raw[:8],b'\x89PNG\r\n\x1a\n'); self.assertEqual(int.from_bytes(raw[16:20],'big'),size); self.assertEqual(int.from_bytes(raw[20:24],'big'),size)
             self.assertFalse(any(x.endswith(('/dataverse.py','/ci_drafts.py')) for x in z.namelist()))
         with ZipFile(ROOT/'dist/dynamics-demo-skill.zip') as z:
-            self.assertIsNone(z.testzip()); self.assertIn('SKILL.md',z.namelist()); self.assertIn('scripts/build_demo.py',z.namelist()); self.assertNotIn('scripts/dataverse.py',z.namelist())
+            self.assertIsNone(z.testzip()); self.assertIn('SKILL.md',z.namelist()); self.assertIn('scripts/build_demo.py',z.namelist()); self.assertNotIn('scripts/dataverse.py',z.namelist()); self.assertIn('scripts/native_plan.py',z.namelist()); self.assertIn('references/native-deployment.md',z.namelist())
     def test_combined_bundle(self):
         refs=SKILL/'references'
         with tempfile.TemporaryDirectory() as d:

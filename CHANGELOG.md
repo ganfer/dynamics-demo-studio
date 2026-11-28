@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] — 2026-11-28 (experimental native deployment pilot)
+
+- Capability-gated native Cowork orchestration using Microsoft Dataverse and Customer Insights plugins.
+- Explicit per-environment and per-plan approvals, draft-only creation, dependency order and batch journal instructions.
+- Offline plan integrity helper and automated negative tests; no connector, authentication or direct network calls embedded.
+- Native forms, brand/consent profiles, CI Data provisioning and rollback remain unsupported. Live host and tenant integration still requires validation.
+
 ## [0.5.0] — 2026-11-28 (pilot)
 
 - Customer website and brand discovery, synthetic Sales and Customer Insights datasets.
