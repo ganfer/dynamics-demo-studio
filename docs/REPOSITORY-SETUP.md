@@ -1,6 +1,6 @@
 # Repository governance setup (owner settings)
 
-Repository files cannot activate these account-level settings. Configure in GitHub Settings after this PR is merged and CI has reported a successful check.
+Repository files cannot activate these account-level settings. Configure in GitHub Settings after CI has reported a successful check.
 
 ## main branch rules
 Settings > Rules > Rulesets > New branch ruleset (or Settings > Branches > Add branch protection rule).
@@ -23,3 +23,6 @@ Private repositories require an eligible GitHub plan for protected branches/rule
 - Configure labels bug, enhancement, documentation, security and dependencies if missing; apply them to PRs for categorized generated release notes.
 
 No administrative setting should be described as active until verified in GitHub.
+
+## Audit snapshot (2026-11-28)
+The main branch is unprotected. The rulesets endpoint returned a plan restriction for this private repository. Keep the repository private; use an eligible plan if enforcement is required. Until then follow the PR/CI convention voluntarily. Review the current settings again before claiming enforcement.

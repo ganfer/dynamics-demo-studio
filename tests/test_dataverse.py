@@ -1,7 +1,7 @@
 import json, sys, tempfile, unittest, uuid
 from pathlib import Path
 from unittest.mock import Mock
-ROOT=Path(__file__).resolve().parents[1]; SKILL=ROOT/'.github/skills/dynamics-demo'; sys.path.insert(0,str(SKILL/'scripts'))
+ROOT=Path(__file__).resolve().parents[1]; SKILL=ROOT/'.github/skills/dynamics-demo'; sys.path.insert(0,str(SKILL/'scripts')); sys.path.insert(0,str(ROOT/'tools/local'))
 from dataverse import build_plan, apply, digest, sandbox, origin
 from generate import run
 

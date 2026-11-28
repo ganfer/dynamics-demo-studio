@@ -3,7 +3,7 @@
 This is a manual integration test, not a claim that the hosted workflow has passed. Use a fresh, authorized, isolated Sandbox with no live outbound processing. A successful offline test or ZIP upload does not validate real writes.
 
 ## Installation and setup
-- Install the 0.6.0 Cowork plugin with stable app ID. Confirm organization approval, sharing and access for a second colleague.
+- Install the candidate Cowork plugin matching the version in [the manifest](../packaging/manifest.json); record its exact build/release. Use the same build in both tenants. Preserve the stable app ID. Confirm organization approval, sharing and access for a second colleague.
 - Admin installs Microsoft's Dataverse plugin. Enable Microsoft's Customer Insights plugin if licensed. Select and verify the same exact sandbox in both. Check tenant policy and connector permissions.
 - Start a new task: "Create a demo for https://example.com in [sandbox URL], two accounts, four contacts, one newsletter draft. Do not publish or send." Use fictional context, not a real brand for this pilot.
 
@@ -20,11 +20,11 @@ This is a manual integration test, not a claim that the hosted workflow has pass
 ## Report
 Record exact package version, host and installed plugin versions, supported capabilities, environment type (redact identifiers), expected vs actual counts, readback and draft status, and sanitized errors in approved work storage. Do not commit tenant metadata or real output to GitHub. Report unverified capabilities separately. No 1.0 readiness claim until the live acceptance tests and colleague onboarding have passed; unsupported native asset categories must be documented as explicit manual fallbacks.
 
-## Self-service onboarding (0.7)
+## Self-service onboarding
 
 With a second consultant, test missing/unavailable tools (distinguish unknown from absent), initial Dataverse setup, wrong Customer Insights environment, expired login, confirmed role/policy blockers, missing CI MCP, recheck after user correction, and unavailable runtime. Verify actionable localized guidance and sanitized copyable administrator handoff. Confirm Sales-only readiness is not blocked by Customer Insights, no writes before a fresh explicit plan approval, no automatic admin changes, and offline generation remains usable without a connection. Record actual results; classifier unit tests do not establish live tool behavior.
 
-## v0.8 two-tenant acceptance matrix
+## Two-tenant acceptance matrix
 
 Use two separately authorized, independently verified isolated Sandboxes in different tenants. Use fictional customer A/B, a second consultant, and the exact same released package. Store evidence in approved work storage; never commit actual environment IDs or records. Mark each case Pass / Fail / Blocked / Not tested. Do not substitute a mock test for a real result.
 
