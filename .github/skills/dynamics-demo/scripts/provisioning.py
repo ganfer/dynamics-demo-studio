@@ -1,4 +1,5 @@
 """Build offline setup and validation manifests from an actual generated bundle."""
+import argparse
 import csv
 import json
 from collections import defaultdict
@@ -9,7 +10,7 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 def rows(path):
-    with path.open(encoding="utf-8", newline="") as f:
+    with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 def write(path, value):
@@ -94,3 +95,13 @@ def prepare(bundle):
         result["files"].append("native-setup/marketing.json")
     write(out / "manifest.json", result)
     return result
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--truth", type=Path, required=True)
+    p.add_argument("--actual", type=Path, required=True)
+    args = p.parse_args()
+    print(json.dumps(compare_unification(rows(args.truth), rows(args.actual)), indent=2))
+
+if __name__ == "__main__":
+    main()
