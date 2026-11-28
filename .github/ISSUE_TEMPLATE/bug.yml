@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible problem with Dynamics Demo Studio
+body:
+  - type: markdown
+    attributes:
+      value: Do not include customer data, tenant IDs, credentials or unredacted logs. Report vulnerabilities privately using SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Plugin or skill version
+      placeholder: v0.5.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Microsoft 365 Copilot
+        - Copilot Cowork
+        - GitHub Copilot
+        - Local Python
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use a fictional customer or example.com and sanitized inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected versus actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized diagnostics
