@@ -69,14 +69,16 @@ def form_preview(f, b):
 def page(b,title,content,logo=False):
     p=color(b['primaryColor']); s=color(b['secondaryColor']); bg=color(b['backgroundColor']); font=FONTS[b['emailFont']]
     brand=f'<img src="emails/assets/{logo}" alt="{text(b["companyName"])}" style="max-width:180px;max-height:72px">' if logo else text(b['companyName'])
-    return f'''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; form-action 'none'; base-uri 'none'"><title>{text(title)}</title><style>
+    language=b.get('language','de-DE')
+    if not re.fullmatch(r'[a-zA-Z]{2,3}(?:-[a-zA-Z]{2,8})*',language): raise ValueError('Invalid language')
+    return f'''<!doctype html><html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; form-action 'none'; base-uri 'none'"><title>{text(title)}</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:{bg};font-family:{font};color:#202020;line-height:1.55}}header,main,footer{{padding:24px max(5vw,16px)}}header{{background:white;border-top:6px solid {p};font-weight:bold;font-size:24px}}.hero{{background:{s};color:{contrast_ink(s)};padding:42px;border-radius:8px}}h1{{font-size:clamp(28px,5vw,44px);line-height:1.15}}main{{max-width:1000px;margin:auto}}.panel{{background:white;padding:26px;margin:24px 0;border-radius:8px}}fieldset{{border:0;padding:0}}label{{display:block;margin:12px 0}}input:not([type=checkbox]),select{{display:block;width:100%;padding:12px;border:1px solid #aaa;border-radius:4px}}input[type=checkbox]{{margin-left:10px}}button{{background:{p};color:{contrast_ink(p)};padding:14px 20px;border:0;border-radius:4px;font-weight:bold}}small{{display:block;margin-top:12px}}a{{color:inherit}}footer{{font-size:13px}}.notice{{font-size:12px;font-weight:bold;letter-spacing:.05em}}
 </style></head><body><header>{brand}</header><main><p class="notice">DEMO DRAFT • NOT LIVE / NICHT LIVE</p>{content}</main><footer>{text(b['companyName'])} · Demo only · Privacy / Compliance: UNBOUND</footer></body></html>'''
 
 def generate(config_path, out):
     config_path=Path(config_path).resolve(); out=Path(out); c=json.loads(config_path.read_text(encoding='utf-8')); groups=validate(c); b=c['brand']
     out.mkdir(parents=True,exist_ok=False)
-    emails(config_path,out/'emails')
+    emails(config_path,out/'emails',allow_empty=True)
     logo=next((p.name for p in (out/'emails/assets').glob('logo.*')),False)
     links=[]
     def add(filename, title, content):

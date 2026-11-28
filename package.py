@@ -31,6 +31,8 @@ PACKAGE_FILES = (
     "references/setup-dataverse.md",
     "references/troubleshooting.md",
     "scripts/build_demo.py",
+    "scripts/demo_guide.py",
+    "scripts/input_checks.py",
     "scripts/generate.py",
     "scripts/native_plan.py",
     "scripts/preflight.py",
