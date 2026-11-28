@@ -12,6 +12,8 @@ Version entries describe source milestones, not every automatic patch build. Pub
 
 ## Unreleased changes
 
+- Add approved-image inventory, explicit native asset identity/rights/CDN checks and a read-only email readiness report bound to the approved email plan.
+
 - Harden native-first orchestration: empty static groups are verification-only, require exact group readback, and expose a partial deployment inventory after interruption without retry authorization.
 
 - Adopt MIT licensing for original project software and documentation; include notices in skill and plugin ZIPs and align public distribution guidance.

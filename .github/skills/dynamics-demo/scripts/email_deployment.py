@@ -10,8 +10,30 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from demo_session import verify as verify_bundle
 from native_plan import validate_target, require, nonempty
-from journeys_pilot import digest, seal
+from journeys_pilot import digest, seal, timestamp, guid
+from datetime import datetime, timezone, timedelta
 from render_emails import render
+
+
+def asset_inventory(bundle):
+    """Read-only upload handoff for approved bundle images, never an upload."""
+    root = Path(bundle)
+    session = verify_bundle(root)
+    require(json.loads((root/"bundle-manifest.json").read_text())["synthetic"] is True,
+            "Synthetic bundle required")
+    result=[]
+    for p in sorted((root/"campaign/emails/assets").glob("*")):
+        require(p.is_file() and not p.is_symlink(), "Unsafe asset")
+        raw=p.read_bytes()
+        suffix=p.suffix.lower()
+        signatures={".png":(b"\x89PNG\r\n\x1a\n",),".jpg":(b"\xff\xd8\xff",),
+                    ".jpeg":(b"\xff\xd8\xff",),".gif":(b"GIF87a",b"GIF89a")}
+        require(suffix in signatures and raw.startswith(signatures[suffix])
+                and 0<len(raw)<=5_000_000, "Unsupported image or size")
+        result.append({"filename":p.name,"sha256":hashlib.sha256(raw).hexdigest(),
+                       "bytes":len(raw),"suggested_name":"DEMO-"+uuid.UUID(session["batch_id"]).hex[:12]+"-"+p.name})
+    return {"batch_id":session["batch_id"],"assets":result,"upload_authorized":False,
+            "public_hosting_review_required":True,"automatic_upload":False}
 
 
 def plan(bundle, request):
@@ -40,15 +62,20 @@ def plan(bundle, request):
     batch = uuid.UUID(session["batch_id"])
     bindings=request.get("asset_bindings",{})
     require(isinstance(bindings,dict),"Asset bindings must be an object")
-    allowed={}
-    for p in (root/"campaign/emails/assets").glob("*"):
-        if p.is_file(): allowed[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+    inventory=asset_inventory(root)
+    allowed={a["filename"]:a["sha256"] for a in inventory["assets"]}
     require(set(bindings)<=set(allowed),"Unknown approved image")
     urls={}
+    asset_ids=set()
     for name,binding in bindings.items():
-        require(isinstance(binding,dict) and set(binding)=={"url","sha256","evidence","target"}
+        require(isinstance(binding,dict) and set(binding)==
+                {"url","sha256","evidence","target","asset_id","public_hosting_approved","rights_approved"}
                 and binding["sha256"]==allowed[name] and binding["target"]==target
-                and nonempty(binding["evidence"]),"Asset readback must match approved bytes and target")
+                and binding["public_hosting_approved"] is True and binding["rights_approved"] is True
+                and nonempty(binding["evidence"]),"Asset readback must match approved bytes, rights and target")
+        asset_id=guid(binding["asset_id"])
+        require(asset_id not in asset_ids,"Duplicate asset identity")
+        asset_ids.add(asset_id)
         u=urlsplit(binding["url"])
         require(u.scheme=="https" and u.hostname and not u.username and not u.password and not u.fragment
                 and not any(c in binding["url"] for c in '<>"\' \r\n\t'),"HTTPS native asset URL required")
@@ -82,21 +109,69 @@ def verify(sealed, bundle, request, approved_digest):
     return result
 
 
+def readiness(sealed, bundle, request, approved_digest, observations, now=None):
+    """Classify normalized actual read-only email validation results; no activation."""
+    approved=verify(sealed,bundle,request,approved_digest)
+    now=now or datetime.now(timezone.utc)
+    require(isinstance(observations,list),"Email validation observations required")
+    expected={op["source_id"]:op for op in approved["operations"]}
+    seen={}
+    used=set()
+    for o in observations:
+        require(isinstance(o,dict) and set(o)==
+                {"source_id","target","record_id","etag","native_status","content_matches",
+                 "validation_status","validation_source","observed_at","findings"},
+                "Exact normalized email observation required")
+        key=o["source_id"]
+        require(key in expected and key not in seen and o["target"]==approved["target"],
+                "Unexpected email or target")
+        record=guid(o["record_id"])
+        require(record not in used and nonempty(o["etag"]),"Duplicate identity or missing version")
+        used.add(record)
+        require(o["native_status"]=="Draft" and o["content_matches"] is True,
+                "Actual approved draft readback required")
+        require(now-timedelta(minutes=15)<=timestamp(o["observed_at"])<=now,
+                "Stale or future validation")
+        require(o["validation_status"] in ("pass","fail","unknown") and nonempty(o["validation_source"]),
+                "Actual read-only validation evidence required")
+        findings=o["findings"]
+        require(isinstance(findings,list) and all(isinstance(f,dict) and set(f)=={"level","message"}
+                and f["level"] in ("error","warning","unknown") and nonempty(f["message"])
+                for f in findings),"Normalize all validation findings")
+        status="validated" if o["validation_status"]=="pass" and not findings else "blocked"
+        seen[key]={"source_id":key,"record_id":record,"etag":o["etag"],"status":status,"findings":findings}
+    items=[seen.get(key,{"source_id":key,"status":"not_tested"}) for key in expected]
+    return {"batch_id":approved["batch_id"],"plan_sha256":approved_digest,"emails":items,
+            "status":"validated_drafts" if all(i["status"]=="validated" for i in items) else "incomplete",
+            "write_authorized":False,"automatic_publish":False,"automatic_send":False}
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode",choices=("plan","verify"))
+    p.add_argument("mode",choices=("plan","verify","asset-inventory","readiness"))
     p.add_argument("--bundle",required=True,type=Path)
-    p.add_argument("--request",required=True,type=Path)
+    p.add_argument("--request",type=Path)
+    p.add_argument("--observations",type=Path)
     p.add_argument("--sealed",type=Path)
     p.add_argument("--approved-digest")
     p.add_argument("--out",type=Path)
     a=p.parse_args()
-    request=json.loads(a.request.read_text(encoding="utf-8"))
-    if a.mode=="verify":
-        require(a.sealed and a.approved_digest,"Approved plan required")
-        result=verify(json.loads(a.sealed.read_text(encoding="utf-8")),a.bundle,request,a.approved_digest)
+    if a.mode=="asset-inventory":
+        result=asset_inventory(a.bundle)
     else:
-        result=seal(plan(a.bundle,request))
+        require(a.request,"Request required")
+        request=json.loads(a.request.read_text(encoding="utf-8"))
+        if a.mode in ("verify","readiness"):
+            require(a.sealed and a.approved_digest,"Approved plan required")
+            sealed=json.loads(a.sealed.read_text(encoding="utf-8"))
+            if a.mode=="readiness":
+                require(a.observations,"Actual observations required")
+                result=readiness(sealed,a.bundle,request,a.approved_digest,
+                                 json.loads(a.observations.read_text(encoding="utf-8")))
+            else:
+                result=verify(sealed,a.bundle,request,a.approved_digest)
+        else:
+            result=seal(plan(a.bundle,request))
     data=json.dumps(result,ensure_ascii=False,indent=2)+"\n"
     if a.out:
         with a.out.open("x",encoding="utf-8") as f:
