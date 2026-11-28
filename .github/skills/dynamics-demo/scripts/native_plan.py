@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from decimal import Decimal
 from demo_session import verify as verify_bundle
+from validate import validate as validate_data
 
 KINDS = {"account", "contact", "open_opportunity", "email_draft", "segment_draft", "journey_draft"}
 DATA_KINDS = {"account", "contact", "open_opportunity"}
@@ -155,6 +156,7 @@ def check_bundle(plan, directory):
     validate(plan)
     root=Path(directory)
     session=verify_bundle(root)
+    validate_data(root/'data')
     require(session["batch_id"]==plan["batch_id"],"Bundle batch mismatch")
     require(hashlib.sha256((root/"bundle-integrity.json").read_bytes()).hexdigest()==plan["bundle_sha256"],"Wrong approved bundle")
     tables={}
