@@ -18,7 +18,7 @@ DRAFT_CHECKS = {"isolated", "same_connector_target", "official_tool_schema",
                 "all_references_demo_only", "no_automatic_side_effects",
                 "name_unused", "scoped_permissions"}
 LIVE_CHECKS = {"isolated", "same_connector_target", "outbound_delivery_blocked",
-               "no_external_actions", "draft_readback", "content_validated",
+               "no_external_actions", "draft_readback", "same_batch_native_draft", "actual_journey_matches_blueprint", "content_validated",
                "sender_compliance_reviewed", "static_empty_segment",
                "segment_cannot_gain_members", "no_reentry_or_triggers",
                "schedule_reviewed", "stop_procedure_reviewed"}
