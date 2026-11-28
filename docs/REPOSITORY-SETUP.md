@@ -5,7 +5,7 @@ Repository files cannot activate these account-level settings. Configure in GitH
 ## main branch rules
 Settings > Rules > Rulesets > New branch ruleset (or Settings > Branches > Add branch protection rule).
 - Target main, enforce active.
-- Require a pull request before merging; require the CI check named "Quality checks" (select GitHub Actions as its source if available).
+- Require a pull request before merging; require both CI checks named "Quality checks" and "Artifact roundtrip" (select GitHub Actions as its source if available).
 - Require branches to be up to date and review conversations resolved.
 - Block force pushes and deletions; require linear history if squash/rebase merging is enabled.
 - For a solo maintainer, zero required approvals avoids locking the owner out; for team maintenance require one independent human approval and dismiss stale reviews. Avoid broad bypass permissions.
