@@ -7,6 +7,7 @@ Erhalte das passende ZIP vom internen Verantwortlichen oder, sofern veröffentli
 
 - Cowork: Plugins > Hinzufügen > Hochladen; das Plugin-ZIP auswählen. Teilen erfolgt über die Plugin-Freigabe, sofern IT dies erlaubt.
 - Copilot Chat: das persönliche Skill-ZIP über die Skill-Verwaltung hochladen, sofern diese Funktion verfügbar ist.
+- GitHub Copilot: dasselbe Skill-ZIP in einen Ordner dynamics-demo entpacken und unter .github/skills/ im Projekt oder (bei unterstützten lokalen Hosts) ~/.copilot/skills/ ablegen. Siehe [GitHub-Copilot-Anleitung](GITHUB-COPILOT.md).
 
 Du benötigst für einen kompatiblen Copilot-Host weder Python noch einen GitHub-Account. Die IT muss Installation und Freigabe erlauben.
 

@@ -34,3 +34,6 @@ Keep the manifest's existing application ID. Do not switch its privacy/terms URL
 
 ## Diagnose a blocked deployment
 The preflight job checks the current repository visibility using the GitHub API, main branch and trusted trigger. Open its job summary for the blocked condition. Manual dispatch fails visibly when prerequisites are not met; automatic runs remain non-deploying when blocked. No custom approval variable is required. GitHub Pages must be enabled with GitHub Actions as the source. The preflight does not replace the public release review.
+
+## GitHub Copilot download
+Both Copilot Chat and GitHub Copilot cards link to the same verified versioned Skill ZIP. GitHub Copilot uses directory-based installation instead of the Copilot Chat upload UI. The page explains both project and supported local personal paths; see [GitHub Copilot setup](GITHUB-COPILOT.md).
