@@ -28,6 +28,7 @@ REQUIRED = {
     "sales": GLOBAL + ("dv_create",),
     "marketing": GLOBAL + ("ci_plugin", "ci_auth", "ci_target", "ci_mcp", "ci_license", "ci_drafts", "ci_bindings"),
 }
+HOSTS = {"cowork", "github_copilot_vscode", "github_copilot_cli"}
 STATUSES = {"pass", "fail", "unknown"}
 REASONS = {"not_installed", "disabled", "expired", "wrong_target", "not_sandbox",
            "permission_denied", "license_missing", "policy_blocked", "unsupported",
@@ -48,6 +49,9 @@ def origin(value):
 def assess(data):
     if not isinstance(data, dict) or data.get("schema_version") != 1:
         raise ValueError("Unknown preflight schema")
+    host = data.get("host", "cowork")
+    if not isinstance(host, str) or host not in HOSTS:
+        raise ValueError("Unsupported host; use offline preparation")
     scopes = data.get("scopes")
     if (not isinstance(scopes, list) or not scopes or
             any(not isinstance(s, str) or s not in REQUIRED for s in scopes)
@@ -82,7 +86,19 @@ def assess(data):
             status = "fail" if raw.get("environment_type") else "unknown"
             reason = "not_sandbox" if status == "fail" else "not_verified"
         owner, action, reference = CHECKS[key]
-        if reason == "policy_blocked":
+        if host != "cowork":
+            if key == "host_tools":
+                action = "Open the supported GitHub Copilot agent session and verify actual MCP tools."
+                reference = "setup-dataverse.md"
+            elif key == "dv_plugin":
+                owner, action = "power_platform_admin", "Verify Dataverse MCP and the allowed GitHub Copilot client; configure the official endpoint."
+            elif key == "dv_auth":
+                action = "Reconnect the official Dataverse MCP endpoint using the authorized work identity."
+            elif key == "ci_plugin":
+                status, reason = "fail", "unsupported"
+        if host != "cowork" and key == "ci_plugin":
+            owner, action = "consultant", "Native marketing is not supported by this pilot host; use Cowork or offline files."
+        elif reason == "policy_blocked":
             owner, action = "it_security", "Ask IT to review the confirmed policy block; do not bypass it."
         elif reason == "unsupported":
             owner, action = "consultant", "This capability is unavailable; use the offline fallback."
@@ -104,10 +120,10 @@ def assess(data):
         results[scope]["native_write_contract_available"] = scope=="sales"
         if scope=="marketing":
             results[scope]["deployment_limitation"]="Schema 2 marketing writes disabled; separate experimental outreach email drafts and template draft pilot require native-emails.md / journeys-pilot.md checks"
-            results[scope]["experimental_template_draft_pilot"]=True
-            results[scope]["experimental_outreach_email_drafts"]=True
+            results[scope]["experimental_template_draft_pilot"]=host=="cowork"
+            results[scope]["experimental_outreach_email_drafts"]=host=="cowork"
             results[scope]["automatic_publish_available"]=False
-    return {"target_url": target, "checks": report, "scopes": results,
+    return {"host": host, "target_url": target, "checks": report, "scopes": results,
             "offline_available": True, "write_authorized": False}
 
 def main():

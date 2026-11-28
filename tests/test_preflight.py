@@ -32,6 +32,27 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(r["scopes"]["sales"]["status"], "checks_passed")
         self.assertEqual(r["scopes"]["marketing"]["status"], "blocked")
         self.assertEqual(r["checks"]["ci_plugin"]["owner"], "m365_admin")
+    def test_github_copilot_sales_pilot_does_not_enable_marketing(self):
+        for host in ("github_copilot_vscode", "github_copilot_cli"):
+            data = dict(self.data, host=host)
+            result = assess(data)
+            self.assertEqual(result["host"], host)
+            self.assertEqual(result["scopes"]["sales"]["status"], "checks_passed")
+            self.assertEqual(result["scopes"]["marketing"]["status"], "blocked")
+            self.assertFalse(result["scopes"]["marketing"]["experimental_outreach_email_drafts"])
+            self.assertFalse(result["scopes"]["marketing"]["experimental_template_draft_pilot"])
+            self.assertFalse(result["write_authorized"])
+            blocked = copy.deepcopy(data)
+            del blocked["observations"]["dv_plugin"]
+            result = assess(blocked)
+            self.assertEqual(result["scopes"]["sales"]["status"], "blocked")
+            self.assertEqual(result["checks"]["dv_plugin"]["owner"], "power_platform_admin")
+            self.assertIn("MCP", result["checks"]["dv_plugin"]["action"])
+
+    def test_unknown_host_fails_closed(self):
+        for host in ("github_cloud_agent", "github_copilot_app", "unknown", None):
+            with self.assertRaises(ValueError): assess(dict(self.data, host=host))
+
     def test_sales_does_not_require_ci(self):
         self.data["scopes"] = ["sales"]
         self.assertNotIn("ci_mcp", assess(self.data)["checks"])

@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "host": "cowork",
   "target_url": "https://example.crm.dynamics.com",
   "scopes": [
     "sales",
