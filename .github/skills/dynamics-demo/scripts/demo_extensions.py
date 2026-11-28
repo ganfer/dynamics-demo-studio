@@ -1,7 +1,7 @@
 """Derive linked, synthetic demo enrichment tables from validated core data."""
 import csv
 import json
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -57,6 +57,7 @@ def enrich(directory, out):
             quotes.append((qid,o["opportunity_id"],o["contact_id"],o["created_date"],o["amount"],o["currency"],"Won" if o["status"]=="Won" else "Draft"))
             if o["status"]=="Won":
                 orders.append((f"SO-{i:06d}",qid,o["contact_id"],o["close_date"],o["amount"],o["currency"],"Fulfilled"))
+    write("buying_committee","account_id contact_id role",((c["account_id"],c["contact_id"],c["job_title"]) for c in contacts if c["account_id"]))
     write("opportunity_products","line_id opportunity_id product_id quantity unit_price total currency",lines)
     write("sales_stages","opportunity_id demo_stage status",stages)
     write("activities","activity_id contact_id opportunity_id type subject activity_date status",activities)
@@ -66,7 +67,7 @@ def enrich(directory, out):
     by_contact=defaultdict(list)
     for tx in transactions:
         by_contact[tx["contact_id"]].append(tx)
-    measures=[]; loyalty=[]; segments=[]
+    measures=[]; loyalty=[]; segments=[]; rfm=[]; value=[]
     for c in contacts:
         cid=c["contact_id"]; tx=by_contact[cid]
         total=sum((Decimal(t["total"]) for t in tx),Decimal(0))
@@ -75,20 +76,32 @@ def enrich(directory, out):
         measures.append((cid,recency,len(tx),f"{total:.2f}",cfg["currency"],segment))
         loyalty.append((cid,int(total//Decimal(10)),"Gold" if total>=1000 else "Member"))
         segments.append((cid,segment))
+        # Simple declared thresholds, not statistical clustering or a trained model.
+        r_score=0 if not tx else 3 if recency<=30 else 2 if recency<=90 else 1
+        f_score=0 if not tx else min(3,len(tx))
+        m_score=0 if not tx else 3 if total>=1000 else 2 if total>=100 else 1
+        rfm.append((cid,r_score,f_score,m_score,f"{r_score}{f_score}{m_score}"))
+        annualized=total*Decimal(365)/Decimal(cfg["history_days"])
+        value.append((cid,f"{annualized:.2f}",f"{annualized*2:.2f}",cfg["currency"],"constant annual gross spend; 2 years; illustrative only"))
     write("customer_measures","contact_id recency_days frequency historical_revenue currency rfm_demo_band",measures)
+    write("rfm_scores","contact_id recency_score frequency_score monetary_score rfm_code",rfm)
+    write("clv_scenario","contact_id annualized_historical_revenue illustrative_two_year_gross_revenue currency assumption",value)
     write("loyalty","contact_id illustrative_points illustrative_tier",loyalty)
     write("segment_membership","contact_id segment_name",segments)
-    sessions=[]; speakers=[]; interactions=[]
+    sessions=[]; speakers=[]; interactions=[]; event_schedule=[]
     for i,e in enumerate(events.values(),1):
         sid=f"ES-{i:06d}"; speaker=f"SP-{i:06d}"
         speakers.append((speaker,f"Demo speaker {i}","Fictional presenter"))
         sessions.append((sid,e["event_id"],speaker,e["event_date"],"Product overview","10:00","11:00","UNBOUND"))
+        ed=date.fromisoformat(e["event_date"])
+        event_schedule.append((e["event_id"],str(ed-timedelta(days=14)),str(ed-timedelta(days=1)),str(ed+timedelta(days=1)),"LOGICAL_DRAFT_ONLY"))
     for i,r in enumerate(registrations,1):
         cid=r["contact_id"]; eid=r["event_id"]; day=date.fromisoformat(r["registration_date"])
         interactions.append((f"MI-{i:06d}-1",cid,eid,"Synthetic registration",str(day),"SIMULATED"))
         if r["status"]=="Attended":
             interactions.append((f"MI-{i:06d}-2",cid,eid,"Synthetic attendance",events[eid]["event_date"],"SIMULATED"))
     write("event_sessions","session_id event_id speaker_id session_date title start_local end_local time_zone",sessions)
+    write("event_campaign_schedule","event_id invitation_date reminder_date followup_date status",event_schedule)
     write("speakers","speaker_id display_name role",speakers)
     write("marketing_interactions","interaction_id contact_id event_id interaction_type interaction_date provenance",interactions)
 
@@ -109,7 +122,7 @@ def enrich(directory, out):
     write("variant_truth","source_system source_id contact_id",truth)
     manifest={"schema_version":1,"batch_id":batch,"counts":counts,"nativeImport":False,
               "notes":["All tables are synthetic logical demo data, not native entity mappings.",
-                       "RFM band is a simple purchase-frequency illustration; historical revenue is not predictive CLV.",
+                       "RFM scores use explicit illustrative thresholds (recency 30/90 days; frequency 1/2/3; monetary 100/1000 currency units). CLV scenario assumes constant annual gross revenue for two years, not profit or a predictive model.",
                        "Loyalty points are illustrative, not a configured loyalty program.",
                        "Interactions are simulated, not imported tracking events or actual consent.",
                        "Split source_variants by source_system, match on the synthetic customer key, and compare to variant_truth; never ingest truth.",

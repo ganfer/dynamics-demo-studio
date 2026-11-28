@@ -51,6 +51,7 @@ def validate(plan):
     require(plan.get("draft_only") is True, "Draft-only required")
     require(nonempty(plan.get("batch_id")), "Batch ID required")
     uuid.UUID(plan["batch_id"])
+    emails=set()
     ops = plan.get("operations")
     require(isinstance(ops, list) and 1 <= len(ops) <= 100, "Use 1–100 operations per plan")
     seen = set()
@@ -99,9 +100,16 @@ def validate(plan):
                     uuid.UUID(str(value))
                 else:
                     require(not isinstance(value,(dict,list)), "Unexpected nested field")
+            if op["kind"]=="account":
+                require(nonempty(fields.get("name")), "Account name required")
             if op["kind"]=="open_opportunity":
+                require(nonempty(fields.get("name")), "Opportunity name required")
+                require(type(fields.get("estimatedvalue")) in (int,float) and fields["estimatedvalue"]>0, "Positive opportunity estimate required")
                 require(fields.get("isrevenuesystemcalculated") is False and ("parentaccountid" in fields or "parentcontactid" in fields), "Open opportunity mapping required")
             if op["kind"]=="contact":
+                require(nonempty(fields.get("lastname")), "Contact last name required")
+                require(fields.get("emailaddress1") not in emails, "Duplicate planned email")
+                emails.add(fields.get("emailaddress1"))
                 require(fields.get("donotemail") is True and fields.get("donotbulkemail") is True, "Actual contact arguments must opt out")
                 require(fields.get("emailaddress1")==op.get("contact_safety",{}).get("email"), "Actual email differs from reviewed email")
                 require(all(fields.get(k,True) is True for k in ("donotphone","donotfax","donotpostalmail")), "Unexpected contact channel permission")
