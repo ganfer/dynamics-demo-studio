@@ -4,7 +4,7 @@ Dynamics Demo Studio is an independently maintained, MIT-licensed project. This 
 
 ## Website and downloads
 
-The project landing page is a static GitHub Pages site. The reviewed source contains no analytics integration, advertising, third-party scripts, cookies set by project JavaScript, or form submission. Its clipboard button copies an example prompt locally. GitHub hosts the website, repository and release downloads; GitHub may process access and technical information under its own policies. See [GitHub's General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). External links lead to their respective providers. This describes the project code, not a guarantee about GitHub infrastructure or browser behavior.
+The project landing page is a static GitHub Pages site. The reviewed source contains no analytics integration, advertising, third-party scripts, cookies set by project JavaScript, or form submission. Its clipboard button copies an example prompt locally. GitHub hosts the website, repository and release downloads; GitHub documents that it logs and stores visitor IP addresses for security purposes, including visits by people who are not signed in. See [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for that behavior. GitHub also processes access and technical information under its own policies. See [GitHub's General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). External links lead to their respective providers. This describes the project code, not a guarantee about GitHub infrastructure or browser behavior.
 
 ## Skill inputs and data flows
 
