@@ -17,7 +17,7 @@ on:
       - '.github/workflows/release.yml'
       - 'tools/release_version.py'
       - 'tools/release_assets.py'
-      - '.github/workflows/quality.yml'
+      - 'tools/quality.sh'
       - 'requirements-dev.txt'
       - 'ruff.toml'
       - '.coveragerc'
@@ -32,11 +32,7 @@ concurrency:
   queue: max
   cancel-in-progress: false
 jobs:
-  quality:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
-    uses: ./.github/workflows/quality.yml
   build:
-    needs: quality
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -53,6 +49,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+      - name: Shared quality gate
+        run: bash tools/quality.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: coverage.xml
+          retention-days: 14
+          if-no-files-found: error
+          archive: true
       - name: Resolve next release version
         id: version
         env:
@@ -65,8 +70,6 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
           baseline=$(python -c 'import json; print(json.load(open("packaging/manifest.json"))["version"])')
           python tools/release_version.py --tags "$RUNNER_TEMP/tags.json" --releases "$RUNNER_TEMP/releases.json" --baseline "$baseline" --sha "$GITHUB_SHA" --requested "$REQUESTED" --stable "$STABLE"
-      - if: steps.version.outputs.skip != 'true'
-        run: python -m unittest discover -s tests
       - if: steps.version.outputs.skip != 'true'
         name: Build versioned plugin and skill
         env:
