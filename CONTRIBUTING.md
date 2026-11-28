@@ -1,0 +1,13 @@
+# Contributing
+
+Use GitHub Flow: create a short-lived branch from main, open a focused pull request, review, pass CI and squash merge. Keep commits understandable. Never use a real customer or tenant as a committed fixture.
+
+Run locally:
+```sh
+python -m unittest discover -s tests
+python package.py
+```
+
+Use Python 3.12 for release builds. Prefer standard-library dependencies, document any new dependencies, and add tests for new behavior and failure paths. Preserve the public skill contract, stable app ID and safe offline default. Keep the manifest version and changelog consistent for releases; do not hand-edit build artifacts. See docs/RELEASING.md.
+
+This is a private internal pilot. Contribution and distribution are subject to employer, customer and IP policies; no public license is granted.

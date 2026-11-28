@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement or a new demo capability
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Business problem and use case
+      description: Explain the desired consultant workflow without customer-specific information.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Platform, tenant or security constraints
