@@ -143,7 +143,9 @@ def plan(bundle, request):
                 "msdynmkt_displayname":prefix+s["title"][:100],"msdynmkt_type":10,"msdynmkt_source":12,
                 "msdynmkt_baseentitylogicalname":"contact","statecode":1,"statuscode":2,
                 "msdynmkt_sourcesegmentuid":{"$ref":definition}}})
-            add("members",key,[segment]+contact_deps,{"api":"msdynmkt_AddStaticMembers",
+            add("members",key,[segment]+contact_deps,{
+                "api":"msdynmkt_AddStaticMembers" if ids else None,
+                "effect":"add_static_members" if ids else "verify_empty_group_only",
                 "parameters":{"SegmentId":{"$ref":segment},"GroupId":group,
                               "EntityIds":[{"$ref":d} for d in contact_deps]}})
         for j in campaign["journeys"]:
@@ -185,6 +187,23 @@ def resolve(value, mapping):
     return value
 
 
+def progress(nodes, done, stopped=None):
+    """Describe the actual receipt state, not a claim of live deployment."""
+    verified=set(done)
+    result={k:[] for k in ("verified","blocked","pending","unresolved")}
+    for n in nodes:
+        item={"operation_id":n["id"],"kind":n["kind"]}
+        if n["id"] in verified:
+            result["verified"].append(item)
+        elif n["blocked_reason"]:
+            result["blocked"].append(dict(item,reason=n["blocked_reason"]))
+        elif n["id"]==stopped:
+            result["unresolved"].append(item)
+        else:
+            result["pending"].append(item)
+    return {k:{"count":len(v),"operations":v} for k,v in result.items()}
+
+
 def next_operation(sealed,bundle,request,approved_digest,receipts):
     actual=plan(bundle,request)
     require(sealed==seal(actual) and sealed["sha256"]==approved_digest,
@@ -201,7 +220,10 @@ def next_operation(sealed,bundle,request,approved_digest,receipts):
         require(r["status"] in {"verified","failed","unknown"},"Unknown receipt status")
         if r["status"]!="verified":
             require(len(done)+1==len(receipts),"Cannot continue after failed or unknown operation")
-            return {"status":"stopped","operation_id":n["id"],"reason":r["status"],"verified":done}
+            return {"status":"stopped","operation_id":n["id"],"reason":r["status"],"verified":done,
+                    "native_ids":mapping,"guided_only":actual["guided_only"],
+                    "progress":progress(actual["nodes"],done,n["id"]),
+                    "automatic_retry":False}
         rb=r["readback"]
         require(isinstance(rb,dict) and rb.get("target")==actual["target"] and rb.get("matches_approved_payload") is True,
                 "Independent readback must match target and approved payload")
@@ -214,6 +236,9 @@ def next_operation(sealed,bundle,request,approved_digest,receipts):
             require(isinstance(observed,list) and sorted(guid(i) for i in observed)==sorted(expected),
                     "Exact static group membership required")
             require(guid(r["record_id"])==payload["parameters"]["SegmentId"],"Wrong segment receipt")
+            require(rb.get("group_id")==payload["parameters"]["GroupId"],"Wrong static group readback")
+            if payload["effect"]=="verify_empty_group_only":
+                require(rb.get("read_only") is True,"Empty group requires read-only verification")
         else:
             record=guid(r["record_id"])
             require(record not in mapping.values(),"Duplicate native record identity")
@@ -226,12 +251,13 @@ def next_operation(sealed,bundle,request,approved_digest,receipts):
     if len(receipts)==len(nodes):
         blocked=[n for n in actual["nodes"] if n["blocked_reason"]]
         return {"status":"partial" if blocked else "complete_supported_scope","verified":done,
-                "blocked":blocked,"guided_only":actual["guided_only"],"native_ids":mapping}
+                "blocked":blocked,"guided_only":actual["guided_only"],"native_ids":mapping,
+                "progress":progress(actual["nodes"],done)}
     n=nodes[len(receipts)]
     require(all(d in done for d in n["depends_on"]),"Unverified dependency")
     return {"status":"next","operation":dict(n,payload=resolve(n["payload"],mapping)),
             "tool":actual["request"]["capabilities"][n["route"]]["tool"],"verified":done,
-            "native_ids":mapping}
+            "native_ids":mapping,"progress":progress(actual["nodes"],done)}
 
 
 def main():

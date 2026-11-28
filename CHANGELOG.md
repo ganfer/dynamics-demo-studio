@@ -12,6 +12,8 @@ Version entries describe source milestones, not every automatic patch build. Pub
 
 ## Unreleased changes
 
+- Harden native-first orchestration: empty static groups are verification-only, require exact group readback, and expose a partial deployment inventory after interruption without retry authorization.
+
 - Adopt MIT licensing for original project software and documentation; include notices in skill and plugin ZIPs and align public distribution guidance.
 
 - Update canonical repository URLs after the repository rename; preserve the plugin ID and historical release artifacts.
