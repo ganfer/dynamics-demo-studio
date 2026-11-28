@@ -5,9 +5,9 @@
   "id": "8fe366a0-0811-53bf-be65-618e35da8206",
   "developer": {
     "name": "Dynamics Demo Studio",
-    "websiteUrl": "https://github.com/ganfer/dynamics-demo-harness",
-    "privacyUrl": "https://github.com/ganfer/dynamics-demo-harness/blob/main/docs/PRIVACY.md",
-    "termsOfUseUrl": "https://github.com/ganfer/dynamics-demo-harness/blob/main/docs/TERMS.md"
+    "websiteUrl": "https://github.com/ganfer/dynamics-demo-studio",
+    "privacyUrl": "https://github.com/ganfer/dynamics-demo-studio/blob/main/docs/PRIVACY.md",
+    "termsOfUseUrl": "https://github.com/ganfer/dynamics-demo-studio/blob/main/docs/TERMS.md"
   },
   "name": {
     "short": "Dynamics Demo Studio",

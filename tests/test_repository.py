@@ -66,3 +66,23 @@ class RepositoryTests(unittest.TestCase):
                 PACKAGE.build("0.8.2")
             for name in ("dynamics-demo-skill.zip", "dynamics-demo-plugin.zip"):
                 self.assertEqual((base/"first"/name).read_bytes(), (base/"second"/name).read_bytes())
+
+    def test_canonical_repository_references(self):
+        import subprocess
+        canonical = "https://github.com/ganfer/dynamics-demo-studio"
+        manifest = json.loads((ROOT / "packaging/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["id"], "8fe366a0-0811-53bf-be65-618e35da8206")
+        self.assertEqual(manifest["developer"]["websiteUrl"], canonical)
+        self.assertEqual(manifest["developer"]["privacyUrl"], canonical + "/blob/main/docs/PRIVACY.md")
+        self.assertEqual(manifest["developer"]["termsOfUseUrl"], canonical + "/blob/main/docs/TERMS.md")
+        # Check tracked text only; never scan generated packages, binary assets or Git history.
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
+        retired = "dynamics-demo-" + "harness"
+        for name in tracked:
+            if not name:
+                continue
+            path = ROOT / name
+            if path.suffix.lower() in {".png", ".webp", ".jpg", ".jpeg", ".gif", ".zip"}:
+                continue
+            with self.subTest(path=name):
+                self.assertNotIn(retired, path.read_text(encoding="utf-8").lower())
