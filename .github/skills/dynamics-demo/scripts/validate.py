@@ -1,5 +1,5 @@
 """Validate generated logical tables and relationships; no network."""
-import argparse,csv,datetime as dt,hashlib,json
+import argparse,csv,datetime as dt,hashlib,json,re,uuid
 from pathlib import Path
 from decimal import Decimal
 from generate import FIELDS
@@ -10,6 +10,9 @@ def validate(path):
     def require(condition,message):
         if not condition: raise ValueError(message)
     require(m['synthetic'] is True,'Missing synthetic flag')
+    batch=uuid.UUID(m['batch_id'])
+    require(m.get('version') in ('0.1.0','0.2.0'),'Unsupported dataset schema')
+    if m['version']=='0.2.0': require(config.get('batch_id')==str(batch),'Batch mismatch')
     end=dt.date.fromisoformat(config['as_of']); start=end-dt.timedelta(days=config['history_days'])
     def historical(value): return start <= dt.date.fromisoformat(value) <= end
     for table,fields in FIELDS.items():
@@ -29,13 +32,14 @@ def validate(path):
     for row in data['products']:
         csv_text(row['name'],'product'); require(Decimal(row['unit_price']).is_finite() and Decimal(row['unit_price'])>0,'Invalid price'); require(row['currency']==config['currency'],'Wrong product currency')
     for row in data['events']:
-        csv_text(row['name'],'event'); require(historical(row['event_date']),'Event outside history')
+        csv_text(row['name'],'event'); require(start <= dt.date.fromisoformat(row['event_date']) <= end+dt.timedelta(days=90),'Event outside demo horizon')
+    require(sum(dt.date.fromisoformat(r['event_date'])>end for r in data['events'])==config.get('future_events',0),'Future event count mismatch')
     pairs=set()
     for table in ('contacts','crm_customers','commerce_customers'):
         for row in data[table]:
             csv_text(row['first_name'],'first name'); csv_text(row['last_name'],'last name')
             if row.get('job_title'): csv_text(row['job_title'],'role')
-            require(row['email'].endswith('@example.invalid') and row['email'].count('@')==1 and not any(c.isspace() for c in row['email']),f'Unsafe email: {table}'); require(not row['account_id'] or row['account_id'] in ids['accounts'],'Missing account')
+            require((m['version']=='0.1.0' or bool(re.fullmatch(r'demo-'+batch.hex+r'-[0-9]{6}@example\.invalid',row['email']))) and row['email'].endswith('@example.invalid') and row['email'].count('@')==1 and not any(c.isspace() for c in row['email']),f'Unsafe email: {table}'); require(not row['account_id'] or row['account_id'] in ids['accounts'],'Missing account')
     for row in data['contacts']:
         require(config['business_model']!='B2B' or bool(row['account_id']),'B2B contact needs account')
         require(config['business_model']!='B2C' or not row['account_id'],'B2C contact cannot have account')
@@ -45,7 +49,7 @@ def validate(path):
             if table=='registrations':
                 pair=(row['event_id'],row['contact_id']); require(pair not in pairs,'Duplicate event registration'); pairs.add(pair)
                 require(row['status'] in ('Registered','Attended','No-show') and historical(row['registration_date']),'Invalid registration status/date')
-                require(row['event_id'] in ids['events'],'Missing event'); require(row['registration_date']<=ids['events'][row['event_id']]['event_date'],'Invalid registration date')
+                require(row['event_id'] in ids['events'],'Missing event'); require(row['registration_date']<=ids['events'][row['event_id']]['event_date'],'Invalid registration date'); require(m['version']=='0.1.0' or ids['events'][row['event_id']]['event_date']<config['as_of'] or row['status']=='Registered','Future event cannot have attendance')
             else:
                 require(row['product_id'] in ids['products'],'Missing product'); require(row['currency']==config['currency'],'Wrong currency')
                 if table=='opportunities':

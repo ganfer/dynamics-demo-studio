@@ -9,7 +9,7 @@ class GeneratorTest(unittest.TestCase):
     def test_models_and_determinism(self):
         with tempfile.TemporaryDirectory() as t:
             for model in ('B2B','B2C','mixed'):
-                c=copy.deepcopy(self.config); c['business_model']=model
+                c=copy.deepcopy(self.config); c['business_model']=model; c['batch_id']='97f12cc9-b483-438b-9e0c-c3f51c442c01'
                 if model=='B2C': c['counts']['accounts']=0
                 a=Path(t)/model; b=Path(t)/(model+'2'); run(c,a); run(c,b); counts=validate(a); validate(b)
                 self.assertEqual(counts['contacts'],100); self.assertEqual(counts['crm_customers'],110)
@@ -23,3 +23,10 @@ class GeneratorTest(unittest.TestCase):
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as t:
             self.assertRaises(FileExistsError,run,self.config,Path(t))
+
+    def test_distinct_batches_and_future_events(self):
+        with tempfile.TemporaryDirectory() as t:
+            c=copy.deepcopy(self.config); c['future_events']=2
+            a=Path(t)/'a'; b=Path(t)/'b'; run(c,a); run(c,b); validate(a); validate(b)
+            self.assertNotEqual((a/'contacts.csv').read_bytes(),(b/'contacts.csv').read_bytes())
+            self.assertNotEqual(json.loads((a/'manifest.json').read_text())['batch_id'],json.loads((b/'manifest.json').read_text())['batch_id'])

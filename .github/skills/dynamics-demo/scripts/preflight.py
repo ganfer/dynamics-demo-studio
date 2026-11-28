@@ -65,6 +65,8 @@ def assess(data):
             raise ValueError("Observation must be an object")
         status = raw.get("status", "unknown")
         reason = raw.get("reason", "not_verified")
+        if status == "pass" and "reason" in raw:
+            status, reason = "unknown", "not_verified"
         if status not in STATUSES or reason not in REASONS:
             raise ValueError("Invalid observation")
         evidence = raw.get("evidence")
