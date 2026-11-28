@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "target": {
+    "url": "https://example.crm.dynamics.com",
+    "environment_id": "fictional-environment",
+    "organization_id": "fictional-org",
+    "tenant_id": "fictional-tenant",
+    "identity": "fictional-user",
+    "connection": "fictional-connection",
+    "type": "Sandbox",
+    "evidence": "Fictional fixture only; replace with trusted host evidence",
+    "verified": true
+  },
+  "isolated_confirmed": true,
+  "draft_only": true,
+  "batch_id": "97f12cc9-b483-438b-9e0c-c3f51c442c01",
+  "operations": [
+    {
+      "id": "account:A1",
+      "kind": "account",
+      "effect": "create_only",
+      "draft_or_inactive": true,
+      "tool": "example_tool_not_callable",
+      "capability_evidence": "Fictional fixture; replace with actual tool schema and capability evidence",
+      "source": "accounts.csv:A1",
+      "arguments": {
+        "example_only": "Replace with exact discovered arguments"
+      },
+      "depends_on": []
+    },
+    {
+      "id": "contact:C1",
+      "kind": "contact",
+      "effect": "create_only",
+      "draft_or_inactive": true,
+      "tool": "example_tool_not_callable",
+      "capability_evidence": "Fictional fixture; replace with actual tool schema and capability evidence",
+      "source": "contacts.csv:C1",
+      "arguments": {
+        "example_only": "Replace with exact discovered arguments",
+        "parent": {
+          "$ref": "account:A1"
+        }
+      },
+      "depends_on": [
+        "account:A1"
+      ],
+      "contact_safety": {
+        "email": "demo-97f12cc9-1@example.invalid",
+        "do_not_email": true,
+        "do_not_bulk_email": true
+      }
+    }
+  ]
+}
