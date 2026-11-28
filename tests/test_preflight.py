@@ -74,3 +74,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(assess(self.data)["scopes"]["marketing"]["status"], "blocked")
         self.data["observations"]["ci_target"]["observed_url"] = self.data["target_url"]
         self.assertEqual(assess(self.data)["scopes"]["marketing"]["status"], "checks_passed")
+        scope = assess(self.data)["scopes"]["marketing"]
+        self.assertFalse(scope["native_write_contract_available"])
+        self.assertTrue(scope["experimental_template_draft_pilot"])
+        self.assertFalse(scope["automatic_publish_available"])

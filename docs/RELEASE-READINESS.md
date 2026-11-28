@@ -1,6 +1,6 @@
 # Version 1.0 readiness — internal release only
 
-Current status: pre-release. This checklist is not a sign-off. The repository remains private. Automated quality gates and offline regression tests do not establish Copilot host behavior.
+Current status: pre-release. This checklist is not a sign-off. The repository is public; distribution and stable acceptance are separate decisions. Automated quality gates and offline regression tests do not establish Copilot host behavior.
 
 ## Automated acceptance
 - Five fictional industry regression bundles: manufacturing (B2B), retail (B2C), energy (mixed), insurance (B2C), software (B2B); DE/EN, EUR/USD. Check data, synthetic metrics, distinct brand palette and content, inactive forms, links and native setup recipes. These fixtures are not actual website research or visual email-client tests.
@@ -28,4 +28,4 @@ Approve ownership and internal sharing with employer/rights holder. Obtain appro
 
 Record exact candidate version, commit, host version, test date, sanitized outcome and approver in authorized work storage. Record Pass/Fail/Blocked/Not tested, never mark a mock as live. Release owner accepts remaining limitations and manually starts 1.0.0 stable only after sign-off. No automatic stable promotion merely because CI is green.
 
-The pipeline now enforces the recorded acceptance gate in docs/release-approval.json for stable builds. Never mark a check passed without actual evidence. Native marketing writes are disabled; native_sales scope requires two-tenant Sales acceptance. Include linked-table checks, future events, template layouts, revision integrity, exact argument checks and failed-readback tests in candidate acceptance. Record the approved privacy and terms URLs before testing the final candidate.
+The pipeline now enforces the recorded acceptance gate in docs/release-approval.json for stable builds. Never mark a check passed without actual evidence. Schema-2 marketing writes remain disabled; the separate experimental native Journey template draft and manual no-send activation pilot require their own two-tenant acceptance before any readiness claim. native_sales scope requires two-tenant Sales acceptance; it does not certify Journeys. Include linked-table checks, future events, template layouts, revision integrity, exact argument checks and failed-readback tests in candidate acceptance. Record the approved privacy and terms URLs before testing the final candidate.

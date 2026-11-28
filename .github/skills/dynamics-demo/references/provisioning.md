@@ -30,3 +30,5 @@ https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/data-unific
 https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/manage-environments
 
 For future events use actual generated upcoming dates; review time zone. For richer unification demos use the alternate source_variants and variant_truth files in extended-data as a separate fixture, per references/demo-session.md. Never combine the alternative fixture with default sources. RFM, CLV, loyalty and simulated interactions are logical demo tables and are not configured native measures.
+
+For a requested native Journey draft or separate manual no-delivery lifecycle review use [Journeys pilot](journeys-pilot.md). The above form, event, brand and CI Data instructions remain unchanged and draft/guided only.
