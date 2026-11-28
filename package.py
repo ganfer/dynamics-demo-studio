@@ -48,6 +48,7 @@ PACKAGE_FILES = (
     "scripts/journeys_pilot.py",
     "scripts/email_deployment.py",
     "scripts/native_first.py",
+    "scripts/ci_data_adoption.py",
     "scripts/preflight.py",
     "scripts/provisioning.py",
     "scripts/render_campaign.py",

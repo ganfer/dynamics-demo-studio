@@ -42,6 +42,7 @@ class NativeFirstTests(unittest.TestCase):
         if n["kind"]=="journey":
             rb["segment_id"]=n["payload"]["segment_id"]
             rb["email_ids"]=n["payload"]["email_ids"]
+            rb["steps"]=n["payload"]["resolved_steps"]
         return {"operation_id":n["id"],"status":"verified","record_id":record,
                 "readback":rb,"evidence":"fictional readback"}
 

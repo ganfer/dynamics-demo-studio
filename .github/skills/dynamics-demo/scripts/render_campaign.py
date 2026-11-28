@@ -53,7 +53,8 @@ def validate(c):
         validate_steps(j['steps'],groups['messages'])
     return groups
 
-def validate_steps(steps,messages,depth=0,budget=None):
+def validate_steps(steps,messages,depth=0,budget=None,prior=None):
+    prior=set(prior or ())
     if budget is None: budget=[100]
     if not isinstance(steps,list) or not steps or depth>4: raise ValueError('Invalid journey branch')
     for step in steps:
@@ -62,12 +63,19 @@ def validate_steps(steps,messages,depth=0,budget=None):
         kind=step['type']
         if kind=='email':
             if step['messageId'] not in messages: raise ValueError('Unknown message')
+            prior.add(step['messageId'])
         elif kind=='wait':
             if type(step['hours']) is not int or not 1<=step['hours']<=8760: raise ValueError('Invalid wait')
         elif kind=='condition':
             text(step['label'])
-            validate_steps(step['yes'],messages,depth+1,budget)
-            validate_steps(step['no'],messages,depth+1,budget)
+            rule=step.get('rule')
+            if rule is not None:
+                if (not isinstance(rule,dict) or set(rule)!={'interaction','messageId','timeoutHours'}
+                        or rule['interaction'] not in {'email_opened','email_link_clicked'}
+                        or rule['messageId'] not in prior or type(rule['timeoutHours']) is not int
+                        or not 1<=rule['timeoutHours']<=720): raise ValueError('Invalid interaction branch')
+            validate_steps(step['yes'],messages,depth+1,budget,prior)
+            validate_steps(step['no'],messages,depth+1,budget,prior)
         elif kind=='ab-test':
             if step['variantA'] not in messages or step['variantB'] not in messages or step['variantA']==step['variantB']: raise ValueError('Invalid A/B message variants')
             if type(step['percentA']) is not int or not 1<=step['percentA']<=99: raise ValueError('Invalid A/B split')
@@ -80,7 +88,7 @@ def preview_steps(steps,messages):
         if kind=='email': label=text(messages[step['messageId']]['subject'])
         elif kind=='wait': label=str(step['hours'])+' h wait'
         elif kind=='condition':
-            label=text(step['label'])+' (logical condition)<p>Yes</p><ol>'+preview_steps(step['yes'],messages)+'</ol><p>No</p><ol>'+preview_steps(step['no'],messages)+'</ol>'
+            label=text(step['label'])+(' — '+text(step['rule']['interaction'])+' / '+text(messages[step['rule']['messageId']]['subject'])+' / '+str(step['rule']['timeoutHours'])+' h' if 'rule' in step else ' (logical condition)')+'<p>Yes</p><ol>'+preview_steps(step['yes'],messages)+'</ol><p>No</p><ol>'+preview_steps(step['no'],messages)+'</ol>'
         else:
             label='A/B concept: '+text(messages[step['variantA']]['subject'])+' / '+text(messages[step['variantB']]['subject'])+' ('+str(step['percentA'])+'% / '+str(100-step['percentA'])+'%)'
         items.append('<li>'+label+'</li>')

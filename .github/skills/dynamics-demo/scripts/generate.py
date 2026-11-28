@@ -44,7 +44,14 @@ def run(config, out):
     def day(): return start+dt.timedelta(days=r.randint(0,history))
     def add(table, *values): data[table].append(dict(zip(FIELDS[table].split(), values)))
     def ident(prefix,i): return f'{prefix}-{i+1:06d}'
-    for i in range(n['accounts']): add('accounts',ident('A',i),f'Demo {batch.hex[:12]} {i+1:05d} {"GmbH" if locale=="de-DE" else "LLC"}',config.get('industry','Synthetic business'),r.randint(10,5000))
+    stems=config.get('account_name_stems',[])
+    for stem in stems: csv_text(stem,'fictional account name')
+    if len(set(s.casefold() for s in stems))!=len(stems): raise ValueError('Duplicate fictional account stems')
+    for i in range(n['accounts']):
+        stem=stems[i%len(stems)] if stems else ('Laborverbund' if locale=='de-DE' and 'labor' in config.get('industry','').lower() else 'Demo')
+        suffix='GmbH' if locale=='de-DE' else 'LLC'
+        name=f'{stem} – Demo {batch.hex[:12]} {i+1:05d} {suffix}'
+        add('accounts',ident('A',i),name,config.get('industry','Synthetic business'),r.randint(10,5000))
     first,last = POOLS[locale]
     for i in range(n['contacts']):
         account = r.choice(data['accounts'])['account_id'] if model=='B2B' or model=='mixed' and i%2==0 else ''

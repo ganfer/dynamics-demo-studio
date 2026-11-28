@@ -12,6 +12,7 @@ from demo_session import verify as verify_bundle
 from native_plan import validate_target, require, nonempty
 from validate import validate as validate_data
 from journeys_pilot import seal
+from render_campaign import validate as validate_campaign
 
 ROUTES = {
     "account": "sales_create", "contact": "sales_create", "opportunity": "sales_create",
@@ -37,10 +38,28 @@ def email_refs(steps):
         if step["type"] == "email":
             result.add(step["messageId"])
         elif step["type"] == "condition":
+            if "rule" in step: result.add(step["rule"]["messageId"])
             result.update(email_refs(step["yes"]))
             result.update(email_refs(step["no"]))
         elif step["type"] == "ab-test":
             result.update((step["variantA"],step["variantB"]))
+    return result
+
+
+def bind_steps(steps):
+    result=[]
+    for step in steps:
+        s=dict(step)
+        if s["type"]=="email":
+            s["messageId"]={"$ref":"email:"+s["messageId"]}
+        elif s["type"]=="condition":
+            if "rule" in s:
+                s["rule"]=dict(s["rule"],messageId={"$ref":"email:"+s["rule"]["messageId"]})
+            s["yes"]=bind_steps(s["yes"])
+            s["no"]=bind_steps(s["no"])
+        elif s["type"]=="ab-test":
+            for k in ("variantA","variantB"): s[k]={"$ref":"email:"+s[k]}
+        result.append(s)
     return result
 
 
@@ -99,6 +118,7 @@ def plan(bundle, request):
     campaign_path=root/"session-inputs/campaign-config.json"
     if campaign_path.is_file():
         campaign=read_json(campaign_path)
+        validate_campaign(campaign)
         for m in campaign["messages"]:
             add("email",m["id"],[],{"name":prefix+m["id"],"subject":m["subject"],
                                    "preheader":m["preheader"],"source":"campaign/emails/"+m["id"]+".html"})
@@ -140,7 +160,7 @@ def plan(bundle, request):
             add("journey",key,deps,{"name":prefix+j["title"][:100],"blueprint":j,
                 "email_ids":{i:{"$ref":"email:"+i} for i in refs},
                 "segment_id":{"$ref":"segment:"+seg_id} if not reason else None,
-                "draft_only":True},reason)
+                "draft_only":True,"resolved_steps":bind_steps(j["steps"])},reason)
     else:
         require(not member_map,"No campaign segment sources")
     return {"schema_version":1,"mode":"native_first","target":target,"request":request,
@@ -201,6 +221,7 @@ def next_operation(sealed,bundle,request,approved_digest,receipts):
         if n["kind"]=="journey":
             require(rb.get("segment_id")==payload["segment_id"] and rb.get("email_ids")==payload["email_ids"],
                     "Journey links do not match verified native IDs")
+            require(rb.get("steps")==payload["resolved_steps"],"Journey structure/branch readback mismatch")
         done.append(n["id"])
     if len(receipts)==len(nodes):
         blocked=[n for n in actual["nodes"] if n["blocked_reason"]]
