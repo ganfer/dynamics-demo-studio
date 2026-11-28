@@ -1,7 +1,7 @@
 import sys, tempfile, unittest, uuid
 from pathlib import Path
 from unittest.mock import Mock
-ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT/'.github/skills/dynamics-demo/scripts'))
+ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT/'tools/local'))
 from ci_drafts import build_plan, apply, extract_id
 from dataverse import digest
 

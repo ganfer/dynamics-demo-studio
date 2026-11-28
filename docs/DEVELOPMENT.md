@@ -1,0 +1,48 @@
+# Development and repository layout
+
+Use Python 3.12 for CI and release builds. The offline scripts require only the standard library. No local tenant or credential is needed to run unit tests.
+
+| Path | Purpose |
+|---|---|
+| `.github/skills/dynamics-demo/` | Portable agent instructions, offline helper scripts and fictional example configs |
+| `packaging/` | Microsoft 365 manifest and icons; manifest version is canonical |
+| `tools/local/` | Experimental authenticated adapters for authorized human-operated local pilots; never included in hosted packages |
+| `examples/` | Standalone fictional pilot fixture |
+| `tests/` | Unit, mocked adapter, packaging and documentation consistency tests |
+| `docs/` | User, administrator and maintainer documentation |
+| `.github/workflows/` | CI and release workflows |
+
+## Build and test
+
+```sh
+python -m unittest discover -s tests
+python package.py
+```
+
+Outputs: dist/dynamics-demo-skill.zip and dist/dynamics-demo-plugin.zip. The packaging script uses an explicit allowlist; review updates when adding a portable file. Never commit generated ZIPs. For a release use the [release workflow](RELEASING.md).
+
+## Generate a complete fictional example
+
+From repository root (choose a new output directory):
+
+```sh
+python .github/skills/dynamics-demo/scripts/build_demo.py --context .github/skills/dynamics-demo/references/context-example.json --data-config .github/skills/dynamics-demo/references/config-example.json --campaign-config .github/skills/dynamics-demo/references/campaign-config-example.json --out output/example
+```
+
+Open output/example/START-HERE.md and campaign/index.html. The adjacent ZIP is the portable result. For a smaller data-only pilot use:
+
+```sh
+python .github/skills/dynamics-demo/scripts/generate.py --config examples/pilot-config.json --out output/pilot
+python .github/skills/dynamics-demo/scripts/validate.py output/pilot
+```
+
+Other entry points: render_emails.py and render_campaign.py in the skill scripts directory accept --config and --out. Output IDs are logical keys rather than Dataverse GUIDs. The same generator config produces identical CSVs but a fresh batch ID. See the skill's [campaign guide](../.github/skills/dynamics-demo/references/campaigns.md) and [branding guide](../.github/skills/dynamics-demo/references/branding.md).
+
+## Native integration and boundaries
+
+[Hosted orchestration](../.github/skills/dynamics-demo/references/native-deployment.md) is distinct from the [local experimental adapters](../tools/local/README.md). The local adapters are retained for developer-operated sandbox pilots and mock tests, not colleague onboarding or cloud agent execution. No actual tenant calls in CI. The cleanup planner does not delete anything; hosted plan helpers classify supplied evidence and integrity, not enforce connector permissions. All live behavior requires [acceptance testing](NATIVE-PILOT.md).
+
+Official platform documentation:
+- https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills
+- https://learn.microsoft.com/copilot/cowork/use-cowork
+- https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills

@@ -1,19 +1,36 @@
-# Dynamics Demo Studio – in drei Schritten
-1. Das passende ZIP aus [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases) herunterladen. Bei privatem Repository muss der Besitzer das Paket berechtigten Kollegen bereitstellen. In Copilot Cowork unter Plugins > Hinzufügen > Hochladen das Plugin-ZIP auswählen. Für Kollegen: Plugin auswählen > Teilen > bestimmte Personen > Veröffentlichen. Alternativ im Copilot Chat das persönliche Skill-ZIP hochladen. IT-Freigaben vorausgesetzt.
-2. Schreiben: „Erstelle mir eine Dynamics Demo für https://example.com im Corporate Design des Kunden.“ Ersetze die Beispieladresse durch die echte Kundenwebsite.
-3. Das generierte Demopaket herunterladen, START-HERE.md und ggf. campaign/index.html öffnen. Alles sind synthetische Daten und Marketingentwürfe. Für direkten Import zusätzlich die Sandbox-URL angeben. Microsoft Dataverse und für Marketing Dynamics 365 Customer Insights in Cowork mit derselben Sandbox verbinden. Den vorgeschlagenen Importplan und die Freigabekarten bestätigen. Die native Erstellung ist experimentell und nur möglich, wenn der Host die nötigen Werkzeuge und eine verifizierbare Sandbox bereitstellt. Sonst erhältst du das Offline-Paket.
+# Dynamics Demo Studio – Kurzanleitung
 
-Keine CLI und kein GitHub-Zugang erforderlich. Wenn die Codeausführung nicht verfügbar ist, liefert der Skill nur die tatsächlich erzeugbaren Inhalte. Für einen neuen Kunden oder Tenant eine neue Aufgabe beginnen. Keine Kundendaten oder Zugangsdaten in GitHub speichern.
+Dynamics Demo Studio unterstützt dich bei der Vorbereitung kundenspezifischer Dynamics-Demos. Die aktuelle Version ist ein interner Pilot. Die native Bereitstellung in echten Tenants ist noch nicht end-to-end validiert.
 
-Beispiel: „Erstelle eine Customer Insights Demo für https://example.com und lege die unterstützten Datensätze und E-Mail-Entwürfe in meiner Sandbox https://example.crm.dynamics.com an. Nichts veröffentlichen.“
+## 1. Einmalig hinzufügen
+Erhalte das passende ZIP vom internen Verantwortlichen oder, sofern veröffentlicht und für dich zugänglich, aus [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases). Für die Installation kein Repository-ZIP verwenden.
 
-IT muss die Microsoft-Plugins bereitstellen. Bei jedem Tenantwechsel neu verbinden; keine Zugangsdaten im Chat. Mehr unter [Native Deployment](../.github/skills/dynamics-demo/references/native-deployment.md).
+- Cowork: Plugins > Hinzufügen > Hochladen; das Plugin-ZIP auswählen. Teilen erfolgt über die Plugin-Freigabe, sofern IT dies erlaubt.
+- Copilot Chat: das persönliche Skill-ZIP über die Skill-Verwaltung hochladen, sofern diese Funktion verfügbar ist.
 
-## Wenn etwas nicht funktioniert
+Du benötigst für einen kompatiblen Copilot-Host weder Python noch einen GitHub-Account. Die IT muss Installation und Freigabe erlauben.
 
-Schreibe einfach: „Hilf mir, Dynamics Demo Studio für meine Sandbox einzurichten“ oder „Prüfe die Verbindung zur Demo-Umgebung https://example.crm.dynamics.com.“ Der Skill prüft die verfügbaren Werkzeuge und leitet dich durch die Einrichtung, prüft erneut nach Änderungen und formuliert bei Bedarf eine Anfrage an die zuständige IT. Fehlende Marketing-Werkzeuge blockieren keine ansonsten mögliche Sales-Demo. Für Offline-Demos ist keine Verbindung erforderlich. Ein erfolgreicher Preflight erlaubt noch keine Schreiboperationen.
+## 2. Demo vorbereiten
+Schreibe zum Beispiel:
 
-Weitere Hinweise: [Troubleshooting](../.github/skills/dynamics-demo/references/troubleshooting.md), [Administrator Guide](../.github/skills/dynamics-demo/references/administrator-guide.md).
+> Erstelle mir eine Customer Insights Demo für https://example.com im Corporate Design des Kunden.
 
-## Marketing, CI Data und Aufräumen
-Der Ordner `native-setup/` enthält die vorbereiteten Konfigurationen für Brand Profiles, Formulare, Events und CI Data. Sage dem Skill: „Führe mich durch die Einrichtung in meiner Sandbox.“ Er erklärt die nativen Schritte und prüft verfügbare Ergebnisse. Diese Konfigurationen sind keine direkt importierbaren Dynamics-Artefakte. Mit „Plane das Aufräumen meiner Demo“ prüft der Skill das ursprüngliche Bereitstellungsprotokoll und erstellt eine separate Löschplanung. Keine automatische Löschung oder Änderung fremder Daten.
+Ersetze die Beispieladresse durch die Kundenwebsite. Für Offline-Demos brauchst du keine Dynamics-Verbindung. Der Skill erstellt nach Möglichkeit ein ZIP mit synthetischen Daten, Marketingentwürfen, Demo-Leitfaden und vorbereiteten Konfigurationen. Öffne START-HERE.md im Paket und bei Kampagnen campaign/index.html. Fehlt die Codeausführung, bekommst du die tatsächlich verfügbaren Inhalte statt eines vorgetäuschten ZIPs.
+
+## 3. Optional: in einer Sandbox bereitstellen
+Schreibe zusätzlich:
+
+> Lege die unterstützten Datensätze und Marketing-Entwürfe in meiner Sandbox https://example.crm.dynamics.com an. Nichts veröffentlichen.
+
+Nutze die konkrete Sandbox-URL. Der Skill begleitet dich beim Verbinden von Microsoft Dataverse und für Marketing von Dynamics 365 Customer Insights in Cowork. Er prüft die Zielumgebung, verfügbare Werkzeuge und Berechtigungen anhand vorhandener Informationen. Erst nach ausdrücklicher Bestätigung des konkreten Importplans und erforderlicher Freigabekarten sind unterstützte native Schreiboperationen vorgesehen.
+
+Beim Tenantwechsel neu verbinden und prüfen. Keine Zugangsdaten im Chat eingeben. Ist ein Schritt nicht möglich, erhältst du Hilfe oder die Offline-Dateien.
+
+## Hilfe und Grenzen
+- „Hilf mir, Dynamics Demo Studio für meine Sandbox einzurichten.“ Der Skill zeigt erkannte Blocker, führt durch die Einrichtung und prüft anschließend erneut. Bei IT-Problemen formuliert er eine Supportanfrage.
+- „Führe mich durch die native Einrichtung meiner Marketing Forms / Brand Profiles / Events / CI Data.“ Die Konfigurationsrezepte liegen bei einem entsprechend erzeugten Demo-Paket in native-setup/; es sind keine nativen Importdateien. Die Einrichtung bleibt geführt.
+- „Plane das Aufräumen meiner Demo.“ Nur mit ursprünglichem Bereitstellungsprotokoll und überprüfbaren Datensätzen. Der Skill erstellt einen separaten Prüfplan; keine automatische Löschung.
+
+Keine echten personenbezogenen Daten, kein Versand und keine Veröffentlichung. Halte Ergebnisse in freigegebener Arbeitsablage. Der Skill darf weder administrative Rechte vergeben noch eine andere Umgebung ungefragt auswählen.
+
+Weitere Details: [Troubleshooting](../.github/skills/dynamics-demo/references/troubleshooting.md), [Native Deployment](../.github/skills/dynamics-demo/references/native-deployment.md), [Provisioning](../.github/skills/dynamics-demo/references/provisioning.md).

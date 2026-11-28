@@ -6,6 +6,10 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
+import sys
+
+# Shared offline validator lives in the portable skill; this adapter is source-only.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '.github/skills/dynamics-demo/scripts'))
 from validate import validate
 
 TABLES = ('account', 'contact', 'opportunity')
