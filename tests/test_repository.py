@@ -36,3 +36,21 @@ class RepositoryTests(unittest.TestCase):
                 if relative:
                     with self.subTest(doc=doc.relative_to(ROOT), target=target):
                         self.assertTrue((doc.parent / relative).exists())
+
+    def test_release_package_version_override(self):
+        import tempfile
+        from unittest.mock import patch
+        from zipfile import ZipFile
+        source_manifest = (ROOT / "packaging/manifest.json").read_bytes()
+        source_skill = (SKILL / "SKILL.md").read_bytes()
+        with tempfile.TemporaryDirectory() as directory, patch.object(PACKAGE, "DIST", Path(directory)):
+            PACKAGE.build("0.9.42")
+            with ZipFile(Path(directory) / "dynamics-demo-plugin.zip") as z:
+                manifest = json.loads(z.read("manifest.json"))
+                self.assertEqual(manifest["version"], "0.9.42")
+                self.assertEqual(manifest["id"], json.loads(source_manifest)["id"])
+                self.assertIn("Dynamics Demo Studio — 0.9.42", z.read("skills/dynamics-demo/SKILL.md").decode())
+            with ZipFile(Path(directory) / "dynamics-demo-skill.zip") as z:
+                self.assertIn("Dynamics Demo Studio — 0.9.42", z.read("SKILL.md").decode())
+        self.assertEqual((ROOT / "packaging/manifest.json").read_bytes(), source_manifest)
+        self.assertEqual((SKILL / "SKILL.md").read_bytes(), source_skill)

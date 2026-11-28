@@ -1,14 +1,21 @@
 # Releasing Dynamics Demo Studio
 
-The canonical version is the `version` property of `packaging/manifest.json` (MAJOR.MINOR.PATCH). Keep the app ID stable. Update CHANGELOG.md for user-facing changes.
+GitHub tags and releases are the release version authority. The source manifest and skill heading are a development baseline, not a counter; release builds stamp the resolved version into both ZIPs without changing main. The app ID stays stable. The generated GitHub source archive contains the baseline, not the stamped installable files.
 
-1. Make changes on a branch and open a PR. Merge after CI passes.
-2. Before releasing, submit any needed version bump (manifest and skill header) and changelog update in a PR. Merge after CI. Do not bump again for an unpublished candidate unless necessary.
-3. Open Actions > Release > Run workflow on main, or push a matching tag (e.g. v0.8.0). The workflow runs the tests, builds the plugin, skill and fictional example, and publishes a GitHub Release with SHA256SUMS.txt. Major version zero is marked pre-release.
-4. Verify the release and its assets before sharing with coworkers. The repository is private; distribute ZIP files through approved internal channels or share the Cowork plugin after tenant approval.
+## Automatic patch releases
 
-The workflow refuses to overwrite existing releases or reuse an existing tag from a manual main run. If publishing fails after draft creation, inspect the draft and its assets in GitHub; do not delete or reuse a published version. For corrections increment the version. No credentials or customer data belong in git or the release.
+Every push to main (including a merged PR) starts Release. After tests, packaging, cross-job artifact checksums and version verification pass, the workflow publishes the next patch version: v0.8.0 → v0.8.1 → v0.8.2. Versions are compared numerically, not lexicographically. The highest reserved version among existing tags, releases (including drafts) and the source baseline determines the next patch. No release on PR builds; they may validate the release workflow without publishing.
 
-CI artifacts are for development; do not commit generated ZIPs. Microsoft tenant validation and deployment are separate from software release automation.
+The release workflow serializes runs with a queue of up to 100 pending runs. Runs do not replace earlier pending runs under normal load; GitHub does not guarantee strict push-time ordering and cancels overflow. Failed or canceled builds do not publish. A successful release for the same commit is skipped on an automatic rerun. No automatic version commits, tag-trigger loops or overwriting releases.
 
-If no release exists yet, build a maintainer-only candidate using [Development](DEVELOPMENT.md) or download its successful CI artifact. Do not confuse a successful CI artifact with a published GitHub Release. Historical v0.5.0 packages are obsolete pilot artifacts and should not be used for new onboarding.
+## Explicit version (manual start)
+
+Go to [Actions > Release](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/release.yml) > Run workflow, select main, enter the exact version (for example 0.9.0 or 1.0.0), and run. The version must be higher than all reserved versions. Subsequent main pushes increment its patch number. Use the optional stable checkbox only after live acceptance and only for major versions 1 or higher. All 0.x releases are pre-releases. Automatic releases inherit the stable channel from the highest published release in the same major version; explicit versions default to pre-release. A same-version retry of an already published release on the same commit is skipped.
+
+Do not create release tags manually. If a draft or unpublished tag remains after a failure, inspect it before retrying; versions are reserved and existing releases are never overwritten. A draft associated with the same commit blocks automatic retry. Check the actual asset checksums and target before finalizing an incomplete draft manually. Do not delete published versions or move tags.
+
+## Distribution
+
+Each release contains the Cowork plugin ZIP, Copilot Chat skill ZIP, fictional example ZIP and SHA256SUMS.txt. GitHub also provides source archives. Share the appropriate installation package through approved work channels. The repo stays private. GitHub release notes are generated relative to the previous published version where available. Maintain CHANGELOG.md for substantive milestones; individual patch changes are documented by GitHub release notes.
+
+Microsoft tenant validation is separate from release automation. A published pre-release is not production readiness or Microsoft certification. See [Development](DEVELOPMENT.md) for local candidate builds and [Native pilot](NATIVE-PILOT.md) for acceptance.
