@@ -1,0 +1,21 @@
+# Native Cowork pilot acceptance checklist
+
+This is a manual integration test, not a claim that the hosted workflow has passed. Use a fresh, authorized, isolated Sandbox with no live outbound processing. A successful offline test or ZIP upload does not validate real writes.
+
+## Installation and setup
+- Install the 0.6.0 Cowork plugin with stable app ID. Confirm organization approval, sharing and access for a second colleague.
+- Admin installs Microsoft's Dataverse plugin. Enable Microsoft's Customer Insights plugin if licensed. Select and verify the same exact sandbox in both. Check tenant policy and connector permissions.
+- Start a new task: "Create a demo for https://example.com in [sandbox URL], two accounts, four contacts, one newsletter draft. Do not publish or send." Use fictional context, not a real brand for this pilot.
+
+## Pass criteria
+1. Without any connection, the ordinary website-only request produces a real validated offline bundle.
+2. With a verified isolated Sandbox and both official plugins, discovery uses actual schemas. The proposed plan shows target, batch, counts, exact mapped payloads, dependencies and exclusions. No writes occur before explicit confirmation.
+3. Decline the plan: no writes. Change the plan or switch the connection: old confirmation is rejected.
+4. Confirm a fresh minimal plan. Verify two new accounts and four new contacts through returned GUIDs/readback, correct relationships, batch-specific example.invalid emails and both opt-out flags. No updates to pre-existing records.
+5. If official Customer Insights tools expose draft-only creation, verify a new branded email draft with expected subject, preheader and HTML; verify draft status. If they do not, require explicit offline fallback. Review native personalization, compliance and sender binding; no publishing.
+6. Test a draft segment restricted to the synthetic batch and a draft journey referencing only approved native assets, where the actual official tool supports these operations. Verify status and IDs. Do not publish/activate.
+7. Test unavailable connector, read-only role, mismatched environment, unknown/non-sandbox type, missing fields, and ambiguous write failure. Expect zero unapproved writes, no fallback to another connector or tenant, no retries after ambiguous result, and clear partial-result journal.
+8. Repeat with a second authorized demo tenant. Old GUIDs, approvals, environment profiles and connection must not be reused. Confirm that neither customer's outputs nor credentials are stored in the source repository.
+
+## Report
+Record exact package version, host and installed plugin versions, supported capabilities, environment type (redact identifiers), expected vs actual counts, readback and draft status, and sanitized errors in approved work storage. Do not commit tenant metadata or real output to GitHub. Report unverified capabilities separately. No 1.0 readiness claim until the live acceptance tests and colleague onboarding have passed; unsupported native asset categories must be documented as explicit manual fallbacks.
