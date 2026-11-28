@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "target_url": "https://example.crm.dynamics.com",
+  "scopes": [
+    "sales",
+    "marketing"
+  ],
+  "observations": {
+    "dv_plugin": {
+      "status": "unknown",
+      "reason": "not_verified"
+    },
+    "ci_plugin": {
+      "status": "unknown",
+      "reason": "not_verified"
+    }
+  }
+}
