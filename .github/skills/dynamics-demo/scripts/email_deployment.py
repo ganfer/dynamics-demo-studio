@@ -7,6 +7,7 @@ import json
 import re
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 from demo_session import verify as verify_bundle
 from native_plan import validate_target, require, nonempty
 from journeys_pilot import digest, seal
@@ -18,8 +19,9 @@ def plan(bundle, request):
     session = verify_bundle(root)
     require(json.loads((root/"bundle-manifest.json").read_text())["synthetic"] is True,
             "Synthetic bundle required")
-    require(isinstance(request, dict) and set(request) ==
-            {"target", "message_ids", "outreach_skill", "evidence"}, "Invalid email request")
+    required_keys={"target","message_ids","outreach_skill","evidence"}
+    require(isinstance(request,dict) and set(request) in (required_keys,required_keys|{"asset_bindings"}),
+            "Invalid email request")
     target = validate_target(request["target"])
     require(nonempty(request["outreach_skill"]), "Actual official Customer Outreach skill required")
     evidence = request["evidence"]
@@ -36,19 +38,36 @@ def plan(bundle, request):
     messages = {m["id"]:m for m in config["messages"]}
     reviewed = {m["id"]:m for m in manifest}
     batch = uuid.UUID(session["batch_id"])
+    bindings=request.get("asset_bindings",{})
+    require(isinstance(bindings,dict),"Asset bindings must be an object")
+    allowed={}
+    for p in (root/"campaign/emails/assets").glob("*"):
+        if p.is_file(): allowed[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+    require(set(bindings)<=set(allowed),"Unknown approved image")
+    urls={}
+    for name,binding in bindings.items():
+        require(isinstance(binding,dict) and set(binding)=={"url","sha256","evidence","target"}
+                and binding["sha256"]==allowed[name] and binding["target"]==target
+                and nonempty(binding["evidence"]),"Asset readback must match approved bytes and target")
+        u=urlsplit(binding["url"])
+        require(u.scheme=="https" and u.hostname and not u.username and not u.password and not u.fragment
+                and not any(c in binding["url"] for c in '<>"\' \r\n\t'),"HTTPS native asset URL required")
+        urls[name]=binding["url"].replace("&","&amp;")
     operations = []
     for key in ids:
         require(key in messages and key in reviewed, "Unknown email source")
         m, item = messages[key], reviewed[key]
         require(item["status"] == "draft_only" and m["subject"] == item["subject"]
                 and m["preheader"] == item["preheader"], "Email source mismatch")
-        # Relative preview images are not tenant assets. Preserve colors and copy, use text logo.
-        original = (root/"campaign/emails"/(key+".html")).read_text(encoding="utf-8")
-        body = render(config["brand"],m)
+        # Use only separately reviewed native asset URLs; local preview paths never enter native HTML.
+        logo=next((urls[n] for n in urls if n.startswith("logo.")),None)
+        hero=next((urls[n] for n in urls if n.startswith(key+"-hero.")),None)
+        body = render(config["brand"],m,logo,hero)
+        missing_images=bool(config["brand"].get("logo") and not logo or m.get("hero") and not hero)
         require(len(body.encode("utf-8")) < 128*1024, "Email too large")
         operations.append({"source_id":key, "name":f"[DEMO {batch.hex[:12]}] {key}",
                            "subject":m["subject"], "preheader":m["preheader"], "html":body,
-                           "image_fallback":body!=original, "effect":"create_new_marketing_email_draft",
+                           "image_fallback":missing_images, "effect":"create_new_marketing_email_draft",
                            "publish":False,"send":False})
     return {"schema_version":1,"mode":"cowork_outreach_email_drafts",
             "target":target,"batch_id":str(batch),

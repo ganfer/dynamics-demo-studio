@@ -1,4 +1,7 @@
 import copy
+import json
+import hashlib
+import base64
 import sys
 import tempfile
 import unittest
@@ -46,3 +49,24 @@ class EmailDeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError): plan(self.bundle,req)
         (self.bundle/"campaign/emails/newsletter.html").write_text("tampered")
         with self.assertRaises(ValueError): plan(self.bundle,self.request)
+
+    def test_approved_native_asset_binding(self):
+        refs=SKILL/"references"
+        root=self.bundle.parent
+        config=json.loads((refs/"campaign-config-example.json").read_text())
+        png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aFuoAAAAASUVORK5CYII=")
+        (root/"hero.png").write_bytes(png)
+        config["messages"][0]["hero"]={"localFile":"hero.png","approvedForDemo":True}
+        config["messages"][0]["heroAlt"]="Fictional product"
+        (root/"config.json").write_text(json.dumps(config))
+        bundle=root/"asset-bundle"
+        build(refs/"context-example.json",bundle,campaign_config=root/"config.json")
+        req=copy.deepcopy(self.request)
+        req["asset_bindings"]={"newsletter-hero.png":{"url":"https://assets.example.invalid/product.png?a=1&b=2",
+            "sha256":hashlib.sha256(png).hexdigest(),"target":req["target"],"evidence":"fictional verified asset"}}
+        result=plan(bundle,req)
+        self.assertIn("product.png?a=1&amp;b=2",result["operations"][0]["html"])
+        self.assertFalse(result["operations"][0]["image_fallback"])
+        self.assertTrue(plan(bundle,self.request)["operations"][0]["image_fallback"])
+        req["asset_bindings"]["newsletter-hero.png"]["sha256"]="0"*64
+        with self.assertRaises(ValueError): plan(bundle,req)

@@ -125,3 +125,6 @@ Approved privacy and terms notices are required before broader distribution; the
 Built for Dynamics 365 consultants and presales teams.
 
 </div>
+
+### Richer demo content
+Industry-specific fictional account names retain batch markers. Product-spotlight emails support approved hero images and verified existing native asset links; no automatic asset upload is claimed. Structured email-interaction branches use actual prior email references and exact normalized native readback. A [reusable CI Data sandbox](.github/skills/dynamics-demo/references/ci-data-adoption.md) can ingest newly created contacts through its existing Dataverse source and refresh schedule; the skill verifies profile adoption. Creating CI Data sources, unification, measures and segments from scratch remains guided. Live acceptance is pending.

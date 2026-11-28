@@ -52,7 +52,7 @@ def render(brand, message, logo=None, hero=None):
     if layout is None:
         layout=('commerce' if message['type'] in ('cross-selling','abandoned-cart','product-announcement') else
                 'event' if message['type'].startswith('event-') else 'welcome' if message['type']=='welcome' else 'editorial')
-    if layout not in ('editorial','commerce','event','welcome'): raise ValueError('Unsupported email layout')
+    if layout not in ('editorial','commerce','event','welcome','product-spotlight'): raise ValueError('Unsupported email layout')
     blocks=''.join(f'<tr><td style="padding:16px 28px;border-bottom:1px solid #dddddd;"><h2 style="font-size:20px;margin:0 0 8px;">{text(s["heading"])}</h2><p style="margin:0;line-height:1.6;">{text(s["body"])}</p></td></tr>' for s in sections)
     if layout=='commerce':
         # Stacked product cards remain usable in narrow/mobile email clients.
@@ -61,6 +61,8 @@ def render(brand, message, logo=None, hero=None):
         blocks=''.join(f'<tr><td style="padding:16px 28px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="12"><tr><td width="8" bgcolor="{primary}"></td><td><h2 style="font-size:20px;margin:0 0 8px;">{text(s["heading"])}</h2><p style="margin:0;">{text(s["body"])}</p></td></tr></table></td></tr>' for s in sections)
     elif layout=='welcome':
         blocks=''.join(f'<tr><td style="padding:18px 28px;"><h2 style="font-size:20px;margin:0 0 8px;color:#202020;">{i}. {text(s["heading"])}</h2><p style="margin:0;line-height:1.6;">{text(s["body"])}</p></td></tr>' for i,s in enumerate(sections,1))
+    if layout=='product-spotlight':
+        blocks=''.join(f'<tr><td style="padding:14px 28px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="16"><tr><td bgcolor="{background}" style="color:{contrast_ink(background)};border-top:3px solid {primary};"><p style="font-size:12px;font-weight:bold;margin:0 0 8px;">0{i+1} /</p><h2 style="font-size:22px;margin:0 0 8px;">{text(s["heading"])}</h2><p style="margin:0;line-height:1.6;">{text(s["body"])}</p></td></tr></table></td></tr>' for i,s in enumerate(sections))
     logo_html=f'<img src="{logo}" alt="{company}" width="160" style="display:block;max-width:100%;height:auto;">' if logo else f'<strong style="font-size:24px;">{company}</strong>'
     hero_html=f'<tr><td><img src="{hero}" alt="{text(message["heroAlt"])}" width="600" style="display:block;width:100%;height:auto;"></td></tr>' if hero else ''
     draft='DEMO-ENTWURF – NICHT SENDEN' if german else 'DEMO DRAFT – DO NOT SEND'
@@ -74,7 +76,7 @@ def render(brand, message, logo=None, hero=None):
 <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;font-family:{font};">
 <tr><td style="padding:22px 28px;border-top:6px solid {primary};">{logo_html}</td></tr>
-<tr><td bgcolor="{secondary}" style="padding:30px 28px;color:{subink};"><p style="font-size:11px;margin:0 0 12px;">{draft}</p><h1 style="margin:0;font-size:32px;line-height:1.15;">{title}</h1></td></tr>
+<tr><td bgcolor="{secondary}" style="padding:36px 28px;color:{subink};"><p style="font-size:11px;margin:0 0 12px;">{draft}</p><h1 style="margin:0;font-size:32px;line-height:1.15;">{title}</h1></td></tr>
 {hero_html}
 <tr><td style="padding:24px 28px;line-height:1.6;">{intro}</td></tr>
 {blocks}

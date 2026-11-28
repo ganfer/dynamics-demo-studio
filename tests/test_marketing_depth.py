@@ -15,13 +15,13 @@ class MarketingDepthTests(unittest.TestCase):
         c=json.loads((SKILL/"references/email-config-example.json").read_text())
         message=c["messages"][0]
         outputs=[]
-        for layout in ("editorial","commerce","event","welcome"):
+        for layout in ("editorial","commerce","event","welcome","product-spotlight"):
             m=dict(message,layout=layout)
             value=render(c["brand"],m)
             self.assertIn('data-demo-layout="'+layout+'"',value)
             self.assertNotIn("href=",value)
             outputs.append(value)
-        self.assertEqual(len(set(outputs)),4)
+        self.assertEqual(len(set(outputs)),5)
     def test_branches_ab_and_manifest(self):
         c=json.loads((SKILL/"references/campaign-config-example.json").read_text())
         a,b=[m["id"] for m in c["messages"][:2]]
