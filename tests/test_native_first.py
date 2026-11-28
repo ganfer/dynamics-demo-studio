@@ -10,6 +10,7 @@ SKILL=ROOT/".github/skills/dynamics-demo"
 sys.path.insert(0,str(SKILL/"scripts"))
 from build_demo import build
 from native_first import plan, next_operation, rows, CAPABILITIES, seal
+from ci_data_adoption import assess
 
 
 class NativeFirstTests(unittest.TestCase):
@@ -68,6 +69,33 @@ class NativeFirstTests(unittest.TestCase):
         self.assertEqual(seen["segment:newsletter-audience"]["payload"]["fields"]["statuscode"],2)
         self.assertEqual(len(seen["members:newsletter-audience"]["payload"]["parameters"]["EntityIds"]),2)
         self.assertNotIn("journey:lead-nurture",seen)
+        branch=seen["journey:newsletter"]["payload"]["resolved_steps"][1]
+        self.assertEqual(branch["rule"]["messageId"],result["native_ids"]["email:newsletter"])
+        self.assertEqual(branch["rule"]["timeoutHours"],72)
+        self.assertEqual(branch["yes"][0]["messageId"],result["native_ids"]["email:lead-nurturing"])
+        profiles=[{"source_id":row["contact_id"],"contact_guid":result["native_ids"]["contact:"+row["contact_id"]],
+                   "profile_id":str(uuid.uuid5(uuid.NAMESPACE_DNS,row["contact_id"])),
+                   "email":row["email"],"evidence":"fictional readback"}
+                  for row in rows(self.bundle,"contacts")]
+        obs={"target":self.request["target"],"configured":True,"evidence":"fictional","profiles":profiles}
+        def check(observation):
+            return assess(self.bundle,s,self.request,s["sha256"],receipts,observation)
+        self.assertEqual(check(obs)["status"],"verified")
+        self.assertEqual(check(dict(obs,profiles=profiles[:-1]))["status"],"pending_refresh_or_lookup")
+        self.assertEqual(check(dict(obs,configured=False,profiles=[]))["status"],"setup_required")
+        bad=copy.deepcopy(obs); bad["profiles"][0]["email"]="wrong@example.invalid"
+        with self.assertRaises(ValueError): check(bad)
+        bad=copy.deepcopy(obs); bad["profiles"][0]["contact_guid"]=profiles[1]["contact_guid"]
+        with self.assertRaises(ValueError): check(bad)
+        bad=copy.deepcopy(obs); bad["profiles"][0]["profile_id"]=profiles[1]["profile_id"]
+        with self.assertRaises(ValueError): check(bad)
+        bad_receipts=copy.deepcopy(receipts)
+        i=next(i for i,r in enumerate(bad_receipts) if r["operation_id"]=="journey:newsletter")
+        bad_receipts[i]["readback"]["steps"][1]["rule"]["timeoutHours"]=1
+        with self.assertRaises(ValueError): self.step(s,bad_receipts)
+        names=[r["name"] for r in rows(self.bundle,"accounts")]
+        self.assertTrue(names[0].startswith("Avenquell Präzisionstechnik"))
+        self.assertEqual(len(set(names)),len(names))
 
     def test_blockers_and_receipts(self):
         req=copy.deepcopy(self.request)

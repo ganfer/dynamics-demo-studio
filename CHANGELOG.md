@@ -1,6 +1,8 @@
 # Changelog
 
-Latest source milestone: native-first website entry, one dependency plan for Sales/email/static segment/linked draft journey operations, documented static segment payloads and verified receipt resolution. Actual tool and tenant acceptance pending.
+Latest source milestone: fictional industry account names, product-spotlight layouts and approved native asset bindings, structured interaction branches and preconfigured CI Data profile adoption verification. Live acceptance pending.
+
+Previous source milestone: native-first website entry, one dependency plan for Sales/email/static segment/linked draft journey operations, documented static segment payloads and verified receipt resolution. Actual tool and tenant acceptance pending.
 
 Previous source milestone: automated native email draft orchestration via the official Cowork outreach skill, sealed generated content and actual draft readback required; live acceptance pending.
 
