@@ -1,54 +1,116 @@
+<div align="center">
+
 # Dynamics Demo Studio
 
-Customer-aware demo and presales assistant for Dynamics 365 Sales, Customer Insights – Journeys and Customer Insights – Data. Start with a public customer website to prepare a synthetic demo, brand-aligned marketing drafts and a consultant walkthrough.
+**From a customer website to a tailored Dynamics 365 demo.**
 
-[![CI](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/ci.yml)
+AI-assisted presales preparation for Dynamics 365 Sales and Customer Insights — right inside Microsoft Copilot.
 
-**Status: private pilot / pre-release.** The source baseline is defined in [the plugin manifest](packaging/manifest.json); actual versions are assigned automatically in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases). Each successful main push creates a patch release, with manual version overrides via the release workflow. Automated tests cover generators, packaging, five fictional industry scenarios, plan helpers and mocked local adapters; installation, live native deployment and cross-tenant behavior still require the [integration pilot](docs/NATIVE-PILOT.md). No production use.
+[Get the latest release](https://github.com/ganfer/dynamics-demo-harness/releases) · [Quickstart (DE)](docs/QUICKSTART-DE.md) · [Build status](https://github.com/ganfer/dynamics-demo-harness/actions) · [Report an issue](https://github.com/ganfer/dynamics-demo-harness/issues/new/choose)
 
-## Get started
+**Private pilot · Pre-release · Sandbox only**
 
-1. Obtain the matching package from [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases), if a release has been published, or an approved maintainer-provided pilot build. If there is no release yet, maintainers can use the build instructions in [Development](docs/DEVELOPMENT.md). Do not upload the repository ZIP.
-2. In **Copilot Cowork**, upload the plugin ZIP (Plugins > Add > Upload). For personal use, upload the skill ZIP in the host's skill settings where supported. Organization policy, access and platform availability apply.
-3. Ask: “Erstelle mir eine Dynamics Demo für https://example.com im Corporate Design des Kunden.” Replace the example URL with the actual customer website.
+![Illustrative dark-mode Copilot mockup showing the demo preparation workflow](docs/assets/copilot-preview-dark.webp)
 
-**[Deutsche Kurzanleitung](docs/QUICKSTART-DE.md)** · [Setup and troubleshooting](.github/skills/dynamics-demo/references/troubleshooting.md)
+*AI-generated concept preview with a fictional company. Not an actual Copilot screenshot or verified live deployment; progress indicators, Leads and interface elements are illustrative.*
 
-No GitHub access, local Python or CLI is required for a colleague using a compatible Copilot host. A host without code execution can provide available content and configurations, but not claim to have generated a complete ZIP.
+</div>
 
-## Capabilities
+---
 
-| Capability | Offline / guided | Native automation |
-|---|---|---|
-| Company and brand research | Host web tools; evidence and assumptions separated | Not applicable |
-| Sales | Synthetic accounts, contacts, products, opportunities and CSVs | Experimental Cowork orchestration for accounts, contacts and open opportunities only |
-| CI Journeys | Branded HTML emails, forms, pages, content blocks, segment and journey blueprints | Experimental draft-only email, segment and journey creation if supported by actual official tools |
-| Forms, brand profiles, events | Configuration recipes and supported UI guidance | Not implemented |
-| CI Data | CRM/commerce CSVs, matching and merge recipes, transaction data and truth comparison | Source and unification setup guided, not automated |
-| Setup and troubleshooting | Scoped checks, rechecks and administrator handoff | Read-only host evidence; no automated admin changes |
-| Cleanup | Review-only plan for verified, unchanged Sales rows; guided manual cleanup | No automatic delete or rollback |
+## Overview
 
-Native deployment is **opt-in, experimental and sandbox-only**. The shared skill does not contain a connector or credentials. Cowork must provide the separately connected official Microsoft Dataverse and, for native marketing, Customer Insights plugins. The exact target and identity must be verified, the preflight must pass for the requested scope, and a specific creation plan must be approved. Missing capabilities fall back to offline files. No send, publication, activation, automatic deletion or agent-driven administrative configuration changes.
+Dynamics Demo Studio turns public company information into a customer-specific demo package. Instead of preparing sample data, marketing drafts and presentation materials individually, start with a website and describe what you want to demonstrate.
 
-## Supported hosts
+| Explore | Generate | Present |
+| --- | --- | --- |
+| Company context, industry, products, audiences and visual identity | Synthetic Sales and Customer Insights data, branded campaign drafts and configuration recipes | Customer-specific storylines, synthetic KPIs, workshop questions and a demo guide |
 
-| Host | Intended use |
-|---|---|
-| Microsoft 365 Copilot Chat | Personal skill, offline preparation where upload and runtime are available |
-| Copilot Cowork | Shareable plugin, offline preparation and conditional native orchestration |
-| GitHub Copilot | Repository skill for developer/technical preparation; no direct tenant writes via local adapters in cloud agents |
+## Quick start
 
-The Microsoft 365 plugin and skill packages are locally/CI tested, not Microsoft-certified. Approved colleague-accessible privacy and terms URLs are still required for broader distribution; the manifest currently points to private repository drafts.
+1. Open [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases) or obtain the approved pilot package from your maintainer.
+2. Choose the installation package for your Copilot host below. Do not upload the repository source ZIP.
+3. Start with a prompt like:
+
+   > Erstelle mir eine Dynamics 365 Demo für https://example.com im Corporate Design des Kunden.
+
+Replace the example URL with the customer website. No Dataverse connection is needed for offline preparation. A compatible host can generate files without asking the consultant to install Python, use a CLI or access GitHub. If host code execution is unavailable, the skill provides the available content and an explicit fallback instead of claiming to have generated a ZIP.
+
+### Choose your platform
+
+| Platform | Package | Intended use |
+| --- | --- | --- |
+| Microsoft 365 Copilot Chat | `dynamics-demo-skill-vX.Y.Z.zip` | Personal skill; upload through the skill management UI where supported |
+| Copilot Cowork | `dynamics-demo-plugin-vX.Y.Z.zip` | Shareable plugin; Plugins → Add → Upload; offline preparation and optional native orchestration |
+| GitHub Copilot | Repository skill | Developer and technical preparation; no native writes via local adapters in cloud agents |
+
+Host availability, licensing and organization policies apply. Installation and sharing in the live Copilot hosts still require acceptance testing.
+
+[German step-by-step guide →](docs/QUICKSTART-DE.md) · [Connection and setup help →](.github/skills/dynamics-demo/references/troubleshooting.md)
+
+## What you can prepare
+
+| Area | Offline / guided capabilities | Native automation |
+| --- | --- | --- |
+| Customer discovery | Public company and brand research, evidence and assumptions separated | Not applicable |
+| Dynamics 365 Sales | Synthetic accounts, contacts, products and opportunities | Experimental accounts, contacts and open opportunities |
+| Customer Insights – Journeys | Branded emails, forms, landing pages, content blocks, segments, events and journey blueprints | Experimental draft emails, segments and journeys where supported |
+| Customer Insights – Data | CRM/commerce CSVs, deduplication and matching recipes, transactions and truth-based validation | Guided source and unification setup only |
+| Onboarding | Setup assistant, scoped preflight, troubleshooting and admin handoff | Read-only checks; no administrative changes |
+| Cleanup | Review-only plan and guided manual cleanup of verified, unchanged Sales records | No automatic deletion or rollback |
+
+### Example output
+
+A combined demo package can contain:
+
+```text
+demo-package/
+├── START-HERE.md
+├── customer-context.json
+├── demo-guide.md
+├── data/                 # Synthetic CSVs and validation manifest
+├── campaign/             # HTML previews and logical blueprints
+├── native-setup/         # Guided configuration recipes
+└── bundle-manifest.json
+```
+
+Open `START-HERE.md` first and `campaign/index.html` for the marketing previews. Generated data and metrics are synthetic. Forms are disabled and all marketing content is draft-only.
+
+## Optional native deployment
+
+Native deployment is **experimental, opt-in and sandbox-only**. Cowork must provide the separately connected official Microsoft Dataverse and, for marketing, Customer Insights plugins. The shared skill contains neither credentials nor a native connector implementation.
+
+The skill verifies available evidence about the target, identity, permissions and tool capabilities, prepares a specific deployment plan and requests explicit approval. Missing or unverified capabilities fall back to offline files. Forms, brand profiles, events and CI Data provisioning remain guided, not fully automated.
+
+No sending, publishing, activation, tool-driven deletion or administrative configuration changes. Never use production environments.
+
+[Native deployment](.github/skills/dynamics-demo/references/native-deployment.md) · [Guided provisioning](.github/skills/dynamics-demo/references/provisioning.md) · [Controlled cleanup](.github/skills/dynamics-demo/references/rollback.md)
 
 ## Documentation
 
-| Audience | Guide |
-|---|---|
-| Consultants | [Quickstart (DE)](docs/QUICKSTART-DE.md), [Troubleshooting](.github/skills/dynamics-demo/references/troubleshooting.md) |
-| Native setup | [Deployment](.github/skills/dynamics-demo/references/native-deployment.md), [Provisioning](.github/skills/dynamics-demo/references/provisioning.md), [Cleanup](.github/skills/dynamics-demo/references/rollback.md) |
-| Maintainers | [Development](docs/DEVELOPMENT.md), [Release process](docs/RELEASING.md), [Changelog](CHANGELOG.md) |
-| Administrators | [Repository settings](docs/REPOSITORY-SETUP.md), [Tenant setup](.github/skills/dynamics-demo/references/administrator-guide.md), [Pilot checklist](docs/NATIVE-PILOT.md) |
+| For | Resources |
+| --- | --- |
+| Consultants | [Quickstart (DE)](docs/QUICKSTART-DE.md) · [Troubleshooting](.github/skills/dynamics-demo/references/troubleshooting.md) |
+| Administrators | [Tenant setup](.github/skills/dynamics-demo/references/administrator-guide.md) · [Repository setup](docs/REPOSITORY-SETUP.md) |
+| Developers | [Development](docs/DEVELOPMENT.md) · [Releasing](docs/RELEASING.md) · [Changelog](CHANGELOG.md) |
+| Release owners | [1.0 readiness](docs/RELEASE-READINESS.md) · [Native pilot checklist](docs/NATIVE-PILOT.md) |
 
-See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Privacy draft](docs/PRIVACY.md), [Terms draft](docs/TERMS.md) and [Licensing decision](docs/LICENSING.md). Keep customer outputs, real personal data, environment metadata and credentials in approved work storage, never in GitHub. This private pilot grants no public license.
+## Project status
 
-See [1.0 release readiness](docs/RELEASE-READINESS.md) for scope, manual acceptance and distribution requirements. Automated tests are not proof of live Copilot or native tenant behavior.
+Automated checks cover the generators, five fictional industry scenarios, plan helpers, mocked adapters, package integrity and reproducibility. Each successful push to main creates the next patch release. The source version baseline is in the [plugin manifest](packaging/manifest.json); published versions are listed in [Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+
+Live Copilot installation, native deployment, cross-tenant behavior and colleague acceptance remain unverified. The packages are not Microsoft-certified. This project is not a Microsoft product.
+
+## Contributing, security and distribution
+
+See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Privacy draft](docs/PRIVACY.md), [Terms draft](docs/TERMS.md) and [Licensing decision](docs/LICENSING.md). Keep customer outputs, real personal data, environment metadata and credentials in approved work storage, never in this repository.
+
+Approved, accessible privacy and terms URLs are required before broader distribution; the manifest currently points to private repository drafts. This is a private pilot and grants no public license.
+
+---
+
+<div align="center">
+
+Built for Dynamics 365 consultants and presales teams.
+
+</div>
