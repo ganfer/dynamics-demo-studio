@@ -61,6 +61,7 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn(".github/skills/dynamics-demo/SKILL.md",content)
             self.assertIn("~/.copilot/skills/dynamics-demo/",content)
             self.assertIn("AI-generated concept illustration",content)
+            self.assertIn('href="'+REPO+'/blob/main/LICENSE"',content)
             parser=Page(); parser.feed(content)
             self.assertEqual(len(parser.ids),len(set(parser.ids)))
             for link in parser.links:

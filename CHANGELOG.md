@@ -12,6 +12,8 @@ Version entries describe source milestones, not every automatic patch build. Pub
 
 ## Unreleased changes
 
+- Adopt MIT licensing for original project software and documentation; include notices in skill and plugin ZIPs and align public distribution guidance.
+
 - Update canonical repository URLs after the repository rename; preserve the plugin ID and historical release artifacts.
 
 - Batch-scoped data, future events, linked logical Sales/CI Data/marketing tables, four email layouts and conditional/A/B journey blueprints.

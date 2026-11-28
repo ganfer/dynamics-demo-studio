@@ -20,6 +20,8 @@ class ReleaseAssetsTests(unittest.TestCase):
                 self.assertEqual(a["sha256"], sha256(root/a["name"]))
             spdx = json.loads((root/"sbom.spdx.json").read_text())
             self.assertEqual(len(spdx["packages"]), 3)
+            self.assertEqual([p["licenseDeclared"] for p in spdx["packages"]],
+                             ["MIT", "MIT", "NOASSERTION"])
             self.assertIn("abc fix: example", (root/"CHANGELOG.md").read_text())
     def test_missing_assets_rejected(self):
         with tempfile.TemporaryDirectory() as d:

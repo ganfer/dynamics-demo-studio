@@ -1,4 +1,9 @@
-# Internal pilot usage terms — draft
-For authorized synthetic demos and presales preparation only. Outputs are drafts; validate facts, brand permissions, data quality and tenant configuration before use. No live sending or publishing. Do not use production or attempt to bypass tenant restrictions. The skill is not a Microsoft product. No license or warranty terms have been selected for external distribution. Internal owner and IT approval are required before organization-wide deployment.
+# Usage guidance — pilot draft
 
-Internal release review (draft): confirm authorized users and purpose, brand/asset permissions, ownership and sharing rights, scope of supported functions and manual steps, support responsibility and reporting process. Verify output independently; do not send or publish. Approval by the responsible organization is still required.
+The original project software and associated documentation are licensed under the [MIT License](../LICENSE), which permits commercial use, modification and redistribution. This guidance describes the supported pilot workflow; it is not an additional restriction on the rights granted by MIT. See [licensing](LICENSING.md) for the scope and third-party rights.
+
+Dynamics Demo Studio is intended for authorized synthetic demos and presales preparation. Outputs are drafts; validate facts, brand permissions, data quality and tenant configuration before use. The supported pilot does not send or publish marketing content and is intended for isolated sandbox environments only. Do not bypass tenant restrictions. The project is not a Microsoft product and is not Microsoft-certified. The software is provided as described in the MIT License.
+
+For professional deployment, obtain any applicable organizational and IT approvals, respect customer confidentiality and verify host/platform terms, tenant permissions and data handling. The MIT license does not grant access to Microsoft services or customer assets.
+
+Internal deployment review (draft): confirm authorized users and purpose, brand/asset permissions, ownership and sharing rights, supported functions and manual steps, support responsibility and reporting process. Verify output independently. Organization-wide deployment approval and the full public release review remain separate from source-code licensing.
