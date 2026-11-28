@@ -8,3 +8,9 @@ Keine CLI und kein GitHub-Zugang erforderlich. Wenn die Codeausführung nicht ve
 Beispiel: „Erstelle eine Customer Insights Demo für https://example.com und lege die unterstützten Datensätze und E-Mail-Entwürfe in meiner Sandbox https://example.crm.dynamics.com an. Nichts veröffentlichen.“
 
 IT muss die Microsoft-Plugins bereitstellen. Bei jedem Tenantwechsel neu verbinden; keine Zugangsdaten im Chat. Mehr unter [Native Deployment](../.github/skills/dynamics-demo/references/native-deployment.md).
+
+## Wenn etwas nicht funktioniert
+
+Schreibe einfach: „Hilf mir, Dynamics Demo Studio für meine Sandbox einzurichten“ oder „Prüfe die Verbindung zur Demo-Umgebung https://example.crm.dynamics.com.“ Der Skill prüft die verfügbaren Werkzeuge und leitet dich durch die Einrichtung, prüft erneut nach Änderungen und formuliert bei Bedarf eine Anfrage an die zuständige IT. Fehlende Marketing-Werkzeuge blockieren keine ansonsten mögliche Sales-Demo. Für Offline-Demos ist keine Verbindung erforderlich. Ein erfolgreicher Preflight erlaubt noch keine Schreiboperationen.
+
+Weitere Hinweise: [Troubleshooting](../.github/skills/dynamics-demo/references/troubleshooting.md), [Administrator Guide](../.github/skills/dynamics-demo/references/administrator-guide.md).
