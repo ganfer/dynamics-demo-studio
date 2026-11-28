@@ -85,14 +85,21 @@ def build(version=None):
         else:
             add_bytes(z, prefix + name, (SKILL / name).read_bytes())
 
+    license_path = ROOT / "LICENSE"
+    if not license_path.is_file() or license_path.is_symlink():
+        raise ValueError("Missing or unsafe LICENSE")
+    license_bytes = license_path.read_bytes()
     DIST.mkdir(exist_ok=True)
     for name in PACKAGE_FILES:
         if not (SKILL / name).is_file() or (SKILL / name).is_symlink():
             raise ValueError(f"Missing or unsafe package file: {name}")
     with ZipFile(DIST / "dynamics-demo-skill.zip", "w", ZIP_DEFLATED) as z:
+        add_bytes(z, "LICENSE", license_bytes)
         for name in PACKAGE_FILES:
             add_skill(z, name)
     with ZipFile(DIST / "dynamics-demo-plugin.zip", "w", ZIP_DEFLATED) as z:
+        add_bytes(z, "LICENSE", license_bytes)
+        add_bytes(z, "skills/dynamics-demo/LICENSE", license_bytes)
         add_bytes(z, "manifest.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         for name in ("color.png", "outline.png"):
             add_bytes(z, name, (ROOT / "packaging" / name).read_bytes())

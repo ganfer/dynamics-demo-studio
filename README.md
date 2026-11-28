@@ -8,7 +8,7 @@ AI-assisted presales preparation for Dynamics 365 Sales and Customer Insights 鈥
 
 [Get the latest release](https://github.com/ganfer/dynamics-demo-studio/releases) 路 [Quickstart (DE)](docs/QUICKSTART-DE.md) 路 [Build status](https://github.com/ganfer/dynamics-demo-studio/actions) 路 [Report an issue](https://github.com/ganfer/dynamics-demo-studio/issues/new/choose)
 
-**Pilot 路 Pre-release 路 Sandbox only**
+**Pilot 路 Pre-release 路 Sandbox only** 路 [MIT License](LICENSE)
 
 ![Illustrative dark-mode Copilot mockup showing the demo preparation workflow](docs/assets/copilot-preview-dark.webp)
 
@@ -114,9 +114,9 @@ Live Copilot installation, native deployment, cross-tenant behavior and colleagu
 
 ## Contributing, security and distribution
 
-See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Privacy draft](docs/PRIVACY.md), [Terms draft](docs/TERMS.md) and [Licensing decision](docs/LICENSING.md). Keep customer outputs, real personal data, environment metadata and credentials in approved work storage, never in this repository.
+See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Privacy draft](docs/PRIVACY.md), [Terms draft](docs/TERMS.md) and [Licensing](docs/LICENSING.md). Keep customer outputs, real personal data, environment metadata and credentials in approved work storage, never in this repository.
 
-Approved privacy and terms notices are required before broader distribution; the manifest currently points to draft notices. Public repository visibility does not grant a public source-code license.
+The original project software and documentation are [MIT-licensed](LICENSE), including for commercial use. Third-party assets and trademarks retain their respective rights. Approved privacy and usage notices and applicable organizational approvals are still needed for broader supported deployment; the manifest currently points to draft notices. See [Licensing](docs/LICENSING.md).
 
 ---
 

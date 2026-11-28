@@ -55,6 +55,20 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual((ROOT / "packaging/manifest.json").read_bytes(), source_manifest)
         self.assertEqual((SKILL / "SKILL.md").read_bytes(), source_skill)
 
+    def test_installation_archives_include_license(self):
+        import tempfile
+        from unittest.mock import patch
+        from zipfile import ZipFile
+        expected = (ROOT / "LICENSE").read_bytes()
+        self.assertIn(b"MIT License", expected)
+        with tempfile.TemporaryDirectory() as directory, patch.object(PACKAGE, "DIST", Path(directory)):
+            PACKAGE.build()
+            for name in ("dynamics-demo-skill.zip", "dynamics-demo-plugin.zip"):
+                with ZipFile(Path(directory) / name) as z:
+                    self.assertEqual(z.read("LICENSE"), expected)
+                    if name == "dynamics-demo-plugin.zip":
+                        self.assertEqual(z.read("skills/dynamics-demo/LICENSE"), expected)
+
     def test_installation_archives_reproducible(self):
         import tempfile
         from unittest.mock import patch

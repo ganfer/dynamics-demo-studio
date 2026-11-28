@@ -1,7 +1,13 @@
-# Licensing decision
+# Licensing
 
-The repository is now public, but no open-source license has been granted. Default copyright law applies; repository access alone does not authorize redistribution. Before sharing the plugin internally, obtain authorization from the applicable rights holder and the employer, and approve the internal usage terms. Before public release, confirm ownership, third-party notices and customer branding permissions.
+Dynamics Demo Studio is an independently maintained personal project. The original project software and associated documentation are available under the [MIT License](../LICENSE), including for commercial and professional use, modification and redistribution. Preserve the copyright and license notices in copies or substantial portions of the software. The installation archives include the license.
 
-If public distribution is approved, evaluate MIT (simple permissive terms) or Apache-2.0 (permissive with an express patent grant). Do not add a LICENSE until the rights holder explicitly selects a license. Public visibility alone is not a grant of a license. Customer brand assets and generated customer-specific outputs are not part of a future source-code license by default.
+## Scope and third-party rights
 
-The planned public-facing website does not grant a license or approval. Follow [Public release review](PUBLIC-RELEASE.md) before changing visibility.
+The license covers material for which the project's copyright holders can grant rights. It does not grant rights to Microsoft or customer trademarks, logos, website content, third-party images, or other separately licensed material. Respect their respective rights and notices. The project is not affiliated with or endorsed by Microsoft. Generated customer-specific outputs may contain separately protected material; review the applicable rights before using or distributing them.
+
+## Professional use
+
+MIT permits commercial use without requiring an additional project license or a fee. It does not override organizational IT policies, customer contracts, confidentiality obligations, platform terms, tenant permissions or applicable law. Obtain any necessary organizational approvals before installing, connecting or deploying the skill in a work environment. The project remains an experimental sandbox-only pilot; see [usage guidance](TERMS.md), [privacy information](PRIVACY.md) and [release readiness](RELEASE-READINESS.md). These operational recommendations do not add restrictions to the MIT software license.
+
+Copyright and licensing of contributions must be clear; submit only material you have the right to contribute under MIT. Historical release archives are unchanged; use current licensed packages and retain the license when redistributing them.

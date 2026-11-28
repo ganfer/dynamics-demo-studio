@@ -48,7 +48,8 @@ def generate(directory, version, repository, commit, run_id, attempt,
         "packages": [
             {"SPDXID": f"SPDXRef-Archive-{i}", "name": n, "versionInfo": version,
              "downloadLocation": "NOASSERTION", "filesAnalyzed": False,
-             "licenseConcluded": "NOASSERTION", "licenseDeclared": "NOASSERTION",
+             "licenseConcluded": "NOASSERTION",
+             "licenseDeclared": "MIT" if n.startswith("dynamics-demo-") else "NOASSERTION",
              "copyrightText": "NOASSERTION", "checksums": [{"algorithm": "SHA256", "checksumValue": hashes[n]}]}
             for i, n in enumerate(names, 1)],
         "relationships": [
