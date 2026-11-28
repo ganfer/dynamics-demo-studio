@@ -5,6 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from generate import run
 from validate import validate
 from render_campaign import generate as campaign
+from provisioning import prepare
 
 def build(context, out, data_config=None, campaign_config=None):
     out=Path(out).resolve(); archive=out.with_suffix(out.suffix+'.zip')
@@ -21,9 +22,10 @@ def build(context, out, data_config=None, campaign_config=None):
         if campaign_config:
             campaign(campaign_config,stage/'campaign')
             marketing=json.loads((stage/'campaign/campaign-manifest.json').read_text(encoding='utf-8'))['counts']
-        summary={'mode':'offline','synthetic':True,'nativeDeployment':False,'dataValidated':bool(data_config),'dataCounts':counts,'marketingCounts':marketing}
+        setup=prepare(stage)
+        summary={'mode':'offline','synthetic':True,'nativeDeployment':False,'dataValidated':bool(data_config),'dataCounts':counts,'marketingCounts':marketing,'guidedSetup':setup}
         (stage/'bundle-manifest.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
-        (stage/'START-HERE.md').write_text('# Start here\n\nOpen demo-guide.md for the presentation flow. Review customer-context.json for evidence and assumptions. All data is synthetic; no native deployment has occurred.\n\n'+('Data: see data/manifest.json and CSV files.\n' if data_config else '')+('Campaign: open campaign/index.html and read campaign/SETUP.md. Forms are disabled previews.\n' if campaign_config else '')+'\nDo not publish or send. Keep this package in approved work storage.\n',encoding='utf-8')
+        (stage/'START-HERE.md').write_text('# Start here\n\nOpen demo-guide.md for the presentation flow. Review customer-context.json for evidence and assumptions. All data is synthetic; no native deployment has occurred.\n\n'+('Data: see data/manifest.json and CSV files.\n' if data_config else '')+('Campaign: open campaign/index.html and read campaign/SETUP.md. Forms are disabled previews.\n' if campaign_config else '')+'\nSee native-setup/ for guided native configuration recipes. No native import is implied.\n\nDo not publish or send. Keep this package in approved work storage.\n',encoding='utf-8')
         lines=['# Demo guide','', 'Fictional demo for '+profile['companyName'].replace('\n',' '),'','## Storyline','1. Introduce the customer context and distinguish verified facts from assumptions.','2. Discuss the business objective and desired outcome.']
         if data_config: lines+=['3. Walk through the synthetic customer records and relevant sales or transaction history.','4. For a Data scenario, compare the CRM and commerce sources; use the truth mapping to evaluate matching.','', '## Dataset counts']+[f'- {k}: {v}' for k,v in counts.items()]
         if campaign_config: lines+=['','## Marketing walkthrough','Open campaign/index.html and show branded messages, forms and journey concepts. Discuss audience, consent and native configuration. All assets are drafts.']+[f'- {k}: {v}' for k,v in marketing.items()]
