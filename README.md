@@ -28,7 +28,7 @@ No GitHub access, local Python or CLI is required for a colleague using a compat
 | Setup and troubleshooting | Scoped checks, rechecks and administrator handoff | Read-only host evidence; no automated admin changes |
 | Cleanup | Review-only plan for verified, unchanged Sales rows; guided manual cleanup | No automatic delete or rollback |
 
-Native deployment is **opt-in, experimental and sandbox-only**. The shared skill does not contain a connector or credentials. Cowork must provide the separately connected official Microsoft Dataverse and, for native marketing, Customer Insights plugins. The exact target and identity must be verified, the preflight must pass for the requested scope, and a specific creation plan must be approved. Missing capabilities fall back to offline files. No send, publication, activation, automatic deletion or configuration changes.
+Native deployment is **opt-in, experimental and sandbox-only**. The shared skill does not contain a connector or credentials. Cowork must provide the separately connected official Microsoft Dataverse and, for native marketing, Customer Insights plugins. The exact target and identity must be verified, the preflight must pass for the requested scope, and a specific creation plan must be approved. Missing capabilities fall back to offline files. No send, publication, activation, automatic deletion or agent-driven administrative configuration changes.
 
 ## Supported hosts
 
