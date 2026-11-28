@@ -1,0 +1,25 @@
+# Repository governance setup (owner settings)
+
+Repository files cannot activate these account-level settings. Configure in GitHub Settings after this PR is merged and CI has reported a successful check.
+
+## main branch rules
+Settings > Rules > Rulesets > New branch ruleset (or Settings > Branches > Add branch protection rule).
+- Target main, enforce active.
+- Require a pull request before merging; require the CI check named "Quality checks" (select GitHub Actions as its source if available).
+- Require branches to be up to date and review conversations resolved.
+- Block force pushes and deletions; require linear history if squash/rebase merging is enabled.
+- For a solo maintainer, zero required approvals avoids locking the owner out; for team maintenance require one independent human approval and dismiss stale reviews. Avoid broad bypass permissions.
+- Restrict merge methods to squash where available; automatically delete merged head branches.
+- Consider a separate v* tag ruleset restricting tag updates/deletions, without blocking authorized release creation.
+
+Private repositories require an eligible GitHub plan for protected branches/rulesets. Check the plan and actual available settings.
+
+## Security and Actions
+- Enable Dependabot alerts and security updates where offered; version update config is committed.
+- Enable dependency graph, secret scanning/push protection and private vulnerability reporting where available for the repository's plan.
+- Set default workflow permissions to read-only; release workflow requests contents: write only for publishing. Do not grant Actions permission to approve pull requests.
+- Consider immutable releases and an independent release approver where supported.
+- Verify repository access and avoid storing customer assets or secrets.
+- Configure labels bug, enhancement, documentation, security and dependencies if missing; apply them to PRs for categorized generated release notes.
+
+No administrative setting should be described as active until verified in GitHub.
