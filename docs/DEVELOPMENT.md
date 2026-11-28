@@ -51,3 +51,6 @@ Official platform documentation:
 Install development-only tooling with `python -m pip install -r requirements-dev.txt`. Run `python -m ruff check package.py tools tests .github/skills/dynamics-demo/scripts` and `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report --fail-under=60`. CI also runs checksum-pinned Actionlint and Gitleaks from official releases. These tools are not included in the installation ZIPs. Keep new code clean; existing style is intentionally not mass-reformatted.
 
 The quality gate also fetches the official Microsoft manifest schema, validates with the development-only jsonschema package and measures branch coverage. The packaged offline runtime remains standard-library only. See [Demo sessions](../.github/skills/dynamics-demo/references/demo-session.md).
+
+## Consultant website
+The static website source lives in site/. Build it with tools/build_site.py; see [Website](WEBSITE.md) for the private preview and gated deployment. The website is not included in Copilot packages. Unit tests cover release selection, exact static file allowlist, local resources, anchors and prompt targets.

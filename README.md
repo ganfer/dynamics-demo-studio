@@ -93,6 +93,10 @@ No sending, publishing, activation, tool-driven deletion or administrative confi
 
 Keep a verified bundle in approved work storage and ask the skill to create a new revision. Each revision has a fresh batch ID, preserves session lineage and never inherits native approvals or targets. See [Demo sessions](.github/skills/dynamics-demo/references/demo-session.md).
 
+## Consultant website
+
+A responsive landing page with downloads, example prompts and a fictional demo preview is prepared for GitHub Pages. The repository remains private; the site is not deployed until public distribution is approved. See [Website setup](docs/WEBSITE.md) and [Public release review](docs/PUBLIC-RELEASE.md).
+
 ## Documentation
 
 | For | Resources |

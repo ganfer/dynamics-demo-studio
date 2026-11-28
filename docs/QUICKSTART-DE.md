@@ -20,9 +20,9 @@ Ersetze die Beispieladresse durch die Kundenwebsite. Für Offline-Demos brauchst
 ## 3. Optional: in einer Sandbox bereitstellen
 Schreibe zusätzlich:
 
-> Lege die unterstützten Datensätze und Marketing-Entwürfe in meiner Sandbox https://example.crm.dynamics.com an. Nichts veröffentlichen.
+> Lege die unterstützten Sales-Datensätze in meiner Sandbox https://example.crm.dynamics.com an. Marketing-Entwürfe nur offline vorbereiten. Nichts veröffentlichen.
 
-Nutze die konkrete Sandbox-URL. Der Skill begleitet dich beim Verbinden von Microsoft Dataverse und für Marketing von Dynamics 365 Customer Insights in Cowork. Er prüft die Zielumgebung, verfügbare Werkzeuge und Berechtigungen anhand vorhandener Informationen. Erst nach ausdrücklicher Bestätigung des konkreten Importplans und erforderlicher Freigabekarten sind unterstützte native Schreiboperationen vorgesehen.
+Nutze die konkrete Sandbox-URL. Der Skill begleitet dich beim Verbinden von Microsoft Dataverse in Cowork. Die native Marketing-Bereitstellung ist deaktiviert; Marketing und CI Data werden geführt eingerichtet. Er prüft die Zielumgebung, verfügbare Werkzeuge und Berechtigungen anhand vorhandener Informationen. Erst nach ausdrücklicher Bestätigung des konkreten Importplans und erforderlicher Freigabekarten sind unterstützte native Schreiboperationen vorgesehen.
 
 Beim Tenantwechsel neu verbinden und prüfen. Keine Zugangsdaten im Chat eingeben. Ist ein Schritt nicht möglich, erhältst du Hilfe oder die Offline-Dateien.
 

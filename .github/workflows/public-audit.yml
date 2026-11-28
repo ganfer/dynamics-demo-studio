@@ -1,0 +1,46 @@
+name: Public release audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/public-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/public-audit.yml'
+permissions:
+  contents: read
+jobs:
+  history:
+    name: Reachable Git history secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download checksum-pinned Gitleaks
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan all fetched refs without publishing findings
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --is-shallow-repository)" = false
+          printf 'Fetched refs: '
+          git for-each-ref --format='%(refname)' refs/heads refs/remotes refs/tags | wc -l
+          printf 'Reachable commits: '
+          git rev-list --all --count
+          log="$RUNNER_TEMP/history-scan-private.log"
+          trap 'rm -f "$log"' EXIT
+          if "$RUNNER_TEMP/gitleaks" git --log-opts="--all" --redact=100 --no-banner --no-color . > "$log" 2>&1; then
+            echo 'No findings from Gitleaks in the fetched reachable Git history.'
+          else
+            echo 'History scan failed or found possible secrets. Review in an authorized local clone before public release. Details deliberately not published.'
+            exit 1
+          fi
+          echo 'Scope: fetched reachable Git commits only; not PR/issue text, logs, artifacts, deleted refs, external storage or manual rights review.'

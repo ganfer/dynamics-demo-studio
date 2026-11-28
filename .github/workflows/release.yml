@@ -28,6 +28,11 @@ on:
       - 'package.py'
       - 'tests/test_release_version.py'
       - 'tests/test_repository.py'
+      - 'site/**'
+      - 'tools/build_site.py'
+      - 'tests/test_website.py'
+      - '.github/workflows/website.yml'
+      - '.github/workflows/public-audit.yml'
 permissions:
   contents: read
 concurrency:
