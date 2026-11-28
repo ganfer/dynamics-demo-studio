@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0] — 2026-11-28 (self-service onboarding pilot)
+
+- Guided Dataverse and Customer Insights setup, scoped read-only preflight and troubleshooting instructions.
+- Deterministic classification of host-supplied observations, explicit unknowns, independent target checks and Sales/marketing fallback.
+- Least-privilege administrator handoff, fresh rechecks and offline continuation. Preflight never authorizes writes.
+- Added automated classifier and packaging tests. Live host onboarding and tenant deployment remain unverified.
+
 ## [0.6.0] — 2026-11-28 (experimental native deployment pilot)
 
 - Capability-gated native Cowork orchestration using Microsoft Dataverse and Customer Insights plugins.
