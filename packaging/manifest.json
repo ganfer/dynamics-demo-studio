@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "0.5.0",
+  "id": "8fe366a0-0811-53bf-be65-618e35da8206",
+  "developer": {
+    "name": "Dynamics Demo Studio",
+    "websiteUrl": "https://github.com/ganfer/dynamics-demo-harness",
+    "privacyUrl": "https://github.com/ganfer/dynamics-demo-harness/blob/main/docs/PRIVACY.md",
+    "termsOfUseUrl": "https://github.com/ganfer/dynamics-demo-harness/blob/main/docs/TERMS.md"
+  },
+  "name": {
+    "short": "Dynamics Demo Studio",
+    "full": "Dynamics Demo Studio for Microsoft Copilot"
+  },
+  "description": {
+    "short": "Customer-aware Dynamics demo and branded campaign generator",
+    "full": "Create synthetic Dynamics 365 Sales and Customer Insights demo datasets, brand-aligned marketing drafts and consultant demo guides using public customer websites. Offline generation; optional approved read-only environment discovery."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#143B58",
+  "agentSkills": [
+    {
+      "folder": "./skills/dynamics-demo"
+    }
+  ]
+}

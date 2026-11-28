@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.1",
+  "website": "https://example.com",
+  "retrievedOn": null,
+  "companyName": "Nordwerk Automation (fiktiv)",
+  "facts": [
+    {
+      "field": "industry",
+      "value": "Manufacturing",
+      "status": "inferred",
+      "sources": [],
+      "rationale": "Illustrative example only"
+    },
+    {
+      "field": "businessModel",
+      "value": "B2B",
+      "status": "inferred",
+      "sources": [],
+      "rationale": "Illustrative example only"
+    }
+  ],
+  "unknowns": [
+    "Actual customer processes"
+  ],
+  "scenarios": []
+}

@@ -1,0 +1,9 @@
+{
+  "url": "https://example.crm4.dynamics.com",
+  "environment_id": "00000000-0000-4000-8000-000000000001",
+  "organization_id": "00000000-0000-4000-8000-000000000002",
+  "segments": [],
+  "journeys": [
+    {"name": "DEMO - Template-based journey", "template_id": "00000000-0000-4000-8000-000000000003"}
+  ]
+}

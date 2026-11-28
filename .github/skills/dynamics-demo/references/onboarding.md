@@ -1,0 +1,13 @@
+# Simple colleague workflow
+
+**Quick Demo:** “Create a Dynamics demo for https://example.com.” Research public sources, choose relevant applications and deliver a downloadable bundle. If only a URL is provided, offer a small set of suggested scenarios. Do not force the user to choose a mode, configure YAML, or provide environment details for offline work.
+
+**Custom Demo:** “Create 500 contacts and a German webinar campaign for [website].” Respect explicit scope and clarify only blockers. Ask for a sandbox URL only if a user wants environment discovery or native import.
+
+**Presales Preparation:** “Prepare my customer workshop for [website].” Return company context, evidence-backed use cases, discussion questions, storyboard, and next steps. Avoid asserting that inferred customer processes are real.
+
+## Output
+Use the actual generated ZIP, not a pretend link. State row counts, number of marketing assets, whether public research was available, and what remains to be configured natively. Point to `START-HERE.md` and `demo-guide.md` in the bundle. Keep technical logs separate. If the runtime cannot create an archive, provide the actual available files and explain the limit. A colleague never needs to run a shell to generate the offline output.
+
+## Default settings
+Use relevant Sales, Journeys and Data scenarios; seed 42, current date, 365 days history, .invalid emails, 10% synthetic duplicate rate for Data demos. Choose language and currency from context and clearly mark assumptions. Use de-DE or en-US for synthetic person names. Treat customer output as work data. Do not upload it to the source repository.

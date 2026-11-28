@@ -1,0 +1,79 @@
+{
+  "brand": {
+    "companyName": "Nordwerk Automation (fiktiv)",
+    "language": "de-DE",
+    "primaryColor": "#006B72",
+    "secondaryColor": "#142B3D",
+    "backgroundColor": "#EEF2F3",
+    "emailFont": "Arial",
+    "buttonRadius": 4,
+    "tone": "Sachlich, Sie-Ansprache",
+    "evidence": [
+      {
+        "field": "palette",
+        "status": "inferred",
+        "sources": [],
+        "rationale": "Fiktives Beispiel, keine Website recherchiert"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "newsletter",
+      "type": "newsletter",
+      "subject": "Impulse für Ihre Produktion",
+      "preheader": "Drei Ideen für vernetzte Fertigung",
+      "headline": "Mehr Klarheit in Ihrer Produktion",
+      "intro": "Entdecken Sie in diesem fiktiven Demo-Newsletter, wie sich Automatisierung und Service verbinden lassen.",
+      "sections": [
+        {
+          "heading": "Vernetzte Anlagen",
+          "body": "Vom Sensor bis zur Steuerung: So könnte ein integriertes System aussehen."
+        },
+        {
+          "heading": "Service im Blick",
+          "body": "Planen Sie Wartung und Ersatzteile anhand Ihrer individuellen Anforderungen."
+        },
+        {
+          "heading": "Wissen teilen",
+          "body": "Ein beispielhaftes Webinar zeigt mögliche Ansätze für die digitale Fertigung."
+        }
+      ],
+      "ctaLabel": "Themen entdecken"
+    },
+    {
+      "id": "event-invitation",
+      "type": "event-invitation",
+      "subject": "Einladung zum Demo-Webinar",
+      "preheader": "Ein fiktiver Einblick in vernetzte Fertigung",
+      "headline": "Vernetzte Fertigung erleben",
+      "intro": "Wir zeigen im Rahmen eines fiktiven Demoszenarios, wie Produktionsdaten und Serviceprozesse zusammenspielen.",
+      "sections": [
+        {
+          "heading": "Was Sie erwartet",
+          "body": "Ein kurzer Überblick über mögliche Anwendungsfälle und eine beispielhafte Live-Demonstration."
+        },
+        {
+          "heading": "Für wen?",
+          "body": "Für Teams aus Produktion, Engineering und technischem Einkauf."
+        }
+      ],
+      "ctaLabel": "Zur Demo-Anmeldung"
+    },
+    {
+      "id": "welcome",
+      "type": "welcome",
+      "subject": "Willkommen bei Nordwerk",
+      "preheader": "Ihr Einstieg in unsere Themenwelt",
+      "headline": "Schön, dass Sie da sind",
+      "intro": "Willkommen in unserer fiktiven Demo-Kommunikation rund um industrielle Automatisierung.",
+      "sections": [
+        {
+          "heading": "Ihr Einstieg",
+          "body": "Entdecken Sie die Themen Automatisierung, Anlagenvernetzung und Service."
+        }
+      ],
+      "ctaLabel": "Portfolio entdecken"
+    }
+  ]
+}

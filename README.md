@@ -1,12 +1,10 @@
-# Dynamics Demo Harness · 0.4.0
+# Dynamics Demo Harness · 0.5.0
 Customer-aware synthetic demo planning and offline dataset generation for Dynamics 365 Sales, Customer Insights Journeys and Customer Insights Data. No hosting or external Python dependencies.
 
-**Bootstrap status:** The v0.4.0 source archive still needs to be imported into this repository. The commands and links below refer to the complete source archive. Local tests have passed; live tenant integration has not been tested.
-
 ## Install
-- Microsoft 365 Copilot Chat (Premium, subject to tenant policy): Agents > More agents > dropdown next to Add > Upload skill. Upload the skill ZIP, not the repository ZIP.
-- Cowork: Customize > Skills > Add dropdown > Upload skill. Upload the same personal skill ZIP. This is not a tenant-distributed plugin manifest.
-- GitHub Copilot: open/clone the repository once the source is imported; the skill is in `.github/skills/dynamics-demo/SKILL.md`.
+- Microsoft 365 Copilot Chat (Premium, subject to tenant policy): Agents > More agents > dropdown next to Add > Upload skill. Upload the skill ZIP from the release, not the repository ZIP.
+- Cowork: Customize > Skills > Add dropdown > Upload skill. Upload the same personal skill ZIP. For sharing, use `dist/dynamics-demo-plugin.zip` via Cowork > Plugins > Add > Upload > Share. See [Quickstart](docs/QUICKSTART-DE.md).
+- GitHub Copilot: open/clone the repository; the skill is in `.github/skills/dynamics-demo/SKILL.md`. Select or request the dynamics-demo skill.
 
 Example: `Analysiere https://example.com und schlage mir drei passende Dynamics-Demos vor. Generiere danach ein synthetisches Sales- und Customer-Insights-Dataset.`
 
@@ -17,20 +15,32 @@ python .github/skills/dynamics-demo/scripts/validate.py output/demo
 python -m unittest discover -s tests
 python package.py
 ```
-The generator requires a new output directory. Output IDs are logical keys, not Dataverse GUIDs. Names are synthetic, email domains non-routable.
+`package.py` creates a personal skill ZIP and a Microsoft 365 v1.28 skills-only plugin ZIP. Hosted packages exclude authenticated local adapters. The generator requires a new output directory. Output IDs are logical keys, not Dataverse GUIDs. CRM and commerce CSVs plus a separate truth mapping are intended for unification demos. Names are synthetic, email domains non-routable. All dates/amounts are fictional. The same configuration produces identical CSVs; each run gets a fresh manifest batch ID.
 
-## Marketing assets
-The offline renderers produce branded email HTML and a campaign kit with disabled form previews, landing pages, content blocks and logical segment/journey JSON. Native email/form creation is not implemented; bind personalization, CTA and compliance in the target tenant.
+## Branded email drafts
+```
+python .github/skills/dynamics-demo/scripts/render_emails.py --config .github/skills/dynamics-demo/references/email-config-example.json --out output/emails
+```
+The host researches visual identity; the offline renderer creates HTML, plain text, subject/preheader metadata, brand profile and import checklist. Supports 12 campaign message types and optional approved local logo/hero assets. No live links or sending. Paste HTML into a draft in CI Journeys; bind assets, personalization, CTA and compliance in the tenant. Client rendering and tenant integration are not tested.
+
+## Full campaign kit
+```
+python .github/skills/dynamics-demo/scripts/render_campaign.py --config .github/skills/dynamics-demo/references/campaign-config-example.json --out output/campaign
+```
+Open `index.html` for local branded previews. Includes email HTML, disabled forms, landing pages, content blocks and logical segment/journey JSON. `SETUP.md` explains manual tenant configuration. Campaign kit remains offline; see the separate native draft adapter below. No publication or sends.
 
 ## Experimental native integration (local pilot)
-The default remains offline. The Dataverse adapter discovers metadata, plans imports and performs create-only conditional requests after independently checking the environment is a Sandbox and receiving an exact plan approval. The CI adapter creates inactive segment and journey drafts using documented APIs and operator-provided native queries/template IDs. Both adapters are experimental: mocked tests only, no live tenant test. No publishing or sends; no automatic rollback.
+Read [the Dataverse adapter guide](.github/skills/dynamics-demo/references/dataverse.md) before running anything against a tenant. The default remains offline. `dataverse.py discover` reads metadata; `plan` maps generated accounts, contacts and optionally open opportunities to reviewed payloads; `apply` uses create-only conditional requests after independently checking the environment is a Sandbox. It rebuilds the plan and requires its exact SHA-256, creates a new journal, and stops on conflicts/ambiguous failures. Contacts use .invalid addresses and opt-out flags. This does not prevent sandbox automations from firing. `ci_drafts.py` plans and optionally creates inactive segment drafts and journey drafts from existing templates via documented APIs, with operator-provided native segment queries/template IDs. Both adapters are experimental: mocked tests only, no live tenant test.
 
-Start with the pilot configuration at `pilot/config.json`: two accounts and four contacts. Review the target sandbox and ensure no active outbound marketing or automations before any write. Use only approved work-account authentication tooling and never place tokens, tenant metadata or customer outputs in this personal repository. Hosted Copilot skill execution remains offline for authenticated API operations; use approved tools or a human-operated local terminal.
+Hosted Microsoft 365 Copilot and Cowork skill execution remains offline; use an approved connector for read-only discovery or a human-operated local terminal for native creation. No automatic deployment from a Copilot Chat upload, no native email/form/brand profile import yet. No generic custom table writes, closed opportunity lifecycle, product catalog, CI Data provisioning, deletion or rollback; unimported data remains available as CSV. Native segment queries are not semantically validated by the local script; review in CI first. Journey template content and connections are not automatically rewritten. Do not publish the generated drafts.
 
 ## Scope
-Website research is performed by the host, not Python. If web access is disabled, provide public text instead. No license selected yet. No claim of end-to-end tenant testing.
+Website research is performed by the host, not the Python code. If web access is disabled, provide public text instead. Keep customer-specific outputs and credentials out of personal GitHub; review organizational policies. No license selected yet. No claim of end-to-end tenant testing.
 
 ## Documentation
 - https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills
 - https://learn.microsoft.com/copilot/cowork/use-cowork
 - https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills
+
+## Internal sharing pilot
+The plugin manifest uses a stable app ID. Its privacy and terms links point to draft documents in the private source repository: the owner must host approved, colleague-accessible notices and update `packaging/manifest.json` if required. The package has no embedded connector or tenant registration. Local ZIP checks are not Microsoft certification; upload and sharing require tenant policy approval. See [German quickstart](docs/QUICKSTART-DE.md).

@@ -1,0 +1,412 @@
+{
+  "brand": {
+    "companyName": "Nordwerk Automation (fiktiv)",
+    "language": "de-DE",
+    "primaryColor": "#006B72",
+    "secondaryColor": "#142B3D",
+    "backgroundColor": "#EEF2F3",
+    "emailFont": "Arial",
+    "buttonRadius": 4,
+    "tone": "Sachlich, Sie-Ansprache",
+    "evidence": [
+      {
+        "field": "palette",
+        "status": "inferred",
+        "sources": [],
+        "rationale": "Fiktives Beispiel, keine Website recherchiert"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "id": "newsletter",
+      "type": "newsletter",
+      "subject": "Impulse für Ihre Produktion",
+      "preheader": "Drei Ideen für vernetzte Fertigung",
+      "headline": "Mehr Klarheit in Ihrer Produktion",
+      "intro": "Entdecken Sie in diesem fiktiven Demo-Newsletter, wie sich Automatisierung und Service verbinden lassen.",
+      "sections": [
+        {
+          "heading": "Vernetzte Anlagen",
+          "body": "Vom Sensor bis zur Steuerung: So könnte ein integriertes System aussehen."
+        },
+        {
+          "heading": "Service im Blick",
+          "body": "Planen Sie Wartung und Ersatzteile anhand Ihrer individuellen Anforderungen."
+        },
+        {
+          "heading": "Wissen teilen",
+          "body": "Ein beispielhaftes Webinar zeigt mögliche Ansätze für die digitale Fertigung."
+        }
+      ],
+      "ctaLabel": "Themen entdecken"
+    },
+    {
+      "id": "event-invitation",
+      "type": "event-invitation",
+      "subject": "Einladung zum Demo-Webinar",
+      "preheader": "Ein fiktiver Einblick in vernetzte Fertigung",
+      "headline": "Vernetzte Fertigung erleben",
+      "intro": "Wir zeigen im Rahmen eines fiktiven Demoszenarios, wie Produktionsdaten und Serviceprozesse zusammenspielen.",
+      "sections": [
+        {
+          "heading": "Was Sie erwartet",
+          "body": "Ein kurzer Überblick über mögliche Anwendungsfälle und eine beispielhafte Live-Demonstration."
+        },
+        {
+          "heading": "Für wen?",
+          "body": "Für Teams aus Produktion, Engineering und technischem Einkauf."
+        }
+      ],
+      "ctaLabel": "Zur Demo-Anmeldung"
+    },
+    {
+      "id": "welcome",
+      "type": "welcome",
+      "subject": "Willkommen bei Nordwerk",
+      "preheader": "Ihr Einstieg in unsere Themenwelt",
+      "headline": "Schön, dass Sie da sind",
+      "intro": "Willkommen in unserer fiktiven Demo-Kommunikation rund um industrielle Automatisierung.",
+      "sections": [
+        {
+          "heading": "Ihr Einstieg",
+          "body": "Entdecken Sie die Themen Automatisierung, Anlagenvernetzung und Service."
+        }
+      ],
+      "ctaLabel": "Portfolio entdecken"
+    },
+    {
+      "id": "event-confirmation",
+      "type": "event-confirmation",
+      "subject": "Ihre Demo-Anmeldung",
+      "preheader": "Ein Beispiel aus der Nordwerk-Demo",
+      "headline": "Vielen Dank für Ihre Anmeldung",
+      "intro": "Entdecken Sie fiktive Anwendungsfälle rund um vernetzte Fertigung.",
+      "sections": [
+        {
+          "heading": "Wissen und Praxis",
+          "body": "Dieses Beispiel zeigt mögliche Ansätze für industrielle Automatisierung."
+        }
+      ],
+      "ctaLabel": "Mehr erfahren"
+    },
+    {
+      "id": "event-reminder",
+      "type": "event-reminder",
+      "subject": "Ihr Demo-Webinar steht an",
+      "preheader": "Ein Beispiel aus der Nordwerk-Demo",
+      "headline": "Wir freuen uns auf Sie",
+      "intro": "Entdecken Sie fiktive Anwendungsfälle rund um vernetzte Fertigung.",
+      "sections": [
+        {
+          "heading": "Wissen und Praxis",
+          "body": "Dieses Beispiel zeigt mögliche Ansätze für industrielle Automatisierung."
+        }
+      ],
+      "ctaLabel": "Mehr erfahren"
+    },
+    {
+      "id": "event-follow-up",
+      "type": "event-follow-up",
+      "subject": "Impulse nach dem Demo-Webinar",
+      "preheader": "Ein Beispiel aus der Nordwerk-Demo",
+      "headline": "Vertiefen Sie Ihr Wissen",
+      "intro": "Entdecken Sie fiktive Anwendungsfälle rund um vernetzte Fertigung.",
+      "sections": [
+        {
+          "heading": "Wissen und Praxis",
+          "body": "Dieses Beispiel zeigt mögliche Ansätze für industrielle Automatisierung."
+        }
+      ],
+      "ctaLabel": "Mehr erfahren"
+    },
+    {
+      "id": "lead-nurturing",
+      "type": "lead-nurturing",
+      "subject": "Automatisierung weiterdenken",
+      "preheader": "Ein Beispiel aus der Nordwerk-Demo",
+      "headline": "Ihr nächster Schritt",
+      "intro": "Entdecken Sie fiktive Anwendungsfälle rund um vernetzte Fertigung.",
+      "sections": [
+        {
+          "heading": "Wissen und Praxis",
+          "body": "Dieses Beispiel zeigt mögliche Ansätze für industrielle Automatisierung."
+        }
+      ],
+      "ctaLabel": "Mehr erfahren"
+    }
+  ],
+  "campaignName": "Nordwerk – Vernetzte Fertigung (fiktive Demo)",
+  "forms": [
+    {
+      "id": "newsletter-signup",
+      "type": "marketing",
+      "audience": "contact",
+      "title": "Newsletter abonnieren",
+      "intro": "Impulse rund um industrielle Automatisierung.",
+      "buttonLabel": "Abonnieren",
+      "fields": [
+        {
+          "label": "Vorname",
+          "type": "text",
+          "required": false
+        },
+        {
+          "label": "E-Mail",
+          "type": "email",
+          "required": true
+        },
+        {
+          "label": "Newsletter-Präferenz (Demo)",
+          "type": "checkbox",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "webinar-registration",
+      "type": "event-registration",
+      "audience": "contact",
+      "title": "Zum Demo-Webinar anmelden",
+      "intro": "Vernetzte Fertigung erleben.",
+      "buttonLabel": "Anmelden",
+      "fields": [
+        {
+          "label": "Vorname",
+          "type": "text",
+          "required": true
+        },
+        {
+          "label": "Nachname",
+          "type": "text",
+          "required": true
+        },
+        {
+          "label": "E-Mail",
+          "type": "email",
+          "required": true
+        },
+        {
+          "label": "Unternehmen",
+          "type": "text",
+          "required": false
+        },
+        {
+          "label": "Interesse",
+          "type": "select",
+          "required": false,
+          "options": [
+            "Automatisierung",
+            "Service",
+            "Anlagenvernetzung"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whitepaper",
+      "type": "marketing",
+      "audience": "lead",
+      "title": "Whitepaper anfordern",
+      "intro": "Impulse für vernetzte Anlagen.",
+      "buttonLabel": "Anfordern",
+      "fields": [
+        {
+          "label": "Vorname",
+          "type": "text",
+          "required": false
+        },
+        {
+          "label": "Nachname",
+          "type": "text",
+          "required": true
+        },
+        {
+          "label": "E-Mail",
+          "type": "email",
+          "required": true
+        },
+        {
+          "label": "Unternehmen",
+          "type": "text",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "preferences",
+      "type": "preference-center",
+      "audience": "contact",
+      "title": "Ihre Kommunikationspräferenzen",
+      "intro": "Entwurf für Themen und Kommunikationspräferenzen.",
+      "buttonLabel": "Speichern",
+      "fields": [
+        {
+          "label": "Newsletter",
+          "type": "checkbox",
+          "required": false
+        },
+        {
+          "label": "Veranstaltungen",
+          "type": "checkbox",
+          "required": false
+        },
+        {
+          "label": "Produktneuheiten",
+          "type": "checkbox",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "webinar",
+      "title": "Vernetzte Fertigung erleben",
+      "intro": "Ein fiktives Webinar für Produktion und Engineering.",
+      "formId": "webinar-registration",
+      "sections": [
+        {
+          "heading": "Was Sie erwartet",
+          "body": "Einblicke in Anlagenvernetzung und Serviceprozesse."
+        },
+        {
+          "heading": "Für wen?",
+          "body": "Produktion, Engineering und technischer Einkauf."
+        }
+      ]
+    },
+    {
+      "id": "whitepaper",
+      "title": "Ihr Weg zur vernetzten Anlage",
+      "intro": "Entdecken Sie unser fiktives Whitepaper.",
+      "formId": "whitepaper",
+      "sections": [
+        {
+          "heading": "Praxisimpulse",
+          "body": "Von der Datenaufnahme zur Serviceplanung."
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "service-teaser",
+      "title": "Service im Blick",
+      "body": "Entdecken Sie Möglichkeiten für Wartung und Ersatzteilplanung."
+    },
+    {
+      "id": "webinar-teaser",
+      "title": "Wissen teilen",
+      "body": "Vernetzte Fertigung im fiktiven Demo-Webinar erleben."
+    }
+  ],
+  "segments": [
+    {
+      "id": "newsletter-audience",
+      "title": "Newsletter-Interessenten",
+      "audience": "contact",
+      "criteria": [
+        "Synthetische Demo-Kontakte mit passendem Themeninteresse",
+        "Native Einwilligungsprüfung separat erforderlich"
+      ]
+    },
+    {
+      "id": "manufacturing",
+      "title": "Fertigungsinteressenten",
+      "audience": "contact",
+      "criteria": [
+        "Synthetische Kontakte mit Interesse an Automatisierung"
+      ]
+    },
+    {
+      "id": "technical-leads",
+      "title": "Technische Interessenten",
+      "audience": "lead",
+      "criteria": [
+        "Synthetische Leads mit Interesse an vernetzten Anlagen"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "id": "event-lifecycle",
+      "title": "Event Journey – Anmeldung und Follow-up",
+      "audience": "contact",
+      "entry": {
+        "type": "trigger",
+        "name": "Event Registration Created",
+        "formId": "webinar-registration"
+      },
+      "steps": [
+        {
+          "type": "email",
+          "messageId": "event-confirmation"
+        },
+        {
+          "type": "wait",
+          "hours": 24
+        },
+        {
+          "type": "email",
+          "messageId": "event-reminder"
+        }
+      ],
+      "notes": "Reminder timing relative to event start and cancellation handling must be configured natively; 24h is illustrative only. Follow-up requires separate attendance-aware journey."
+    },
+    {
+      "id": "lead-nurture",
+      "title": "Lead Nurturing – Whitepaper",
+      "audience": "lead",
+      "entry": {
+        "type": "trigger",
+        "name": "Marketing Form Submitted",
+        "formId": "whitepaper"
+      },
+      "steps": [
+        {
+          "type": "email",
+          "messageId": "welcome"
+        },
+        {
+          "type": "wait",
+          "hours": 72
+        },
+        {
+          "type": "email",
+          "messageId": "lead-nurturing"
+        }
+      ]
+    },
+    {
+      "id": "newsletter",
+      "title": "Newsletter Journey",
+      "audience": "contact",
+      "entry": {
+        "type": "segment",
+        "segmentId": "newsletter-audience"
+      },
+      "steps": [
+        {
+          "type": "email",
+          "messageId": "newsletter"
+        }
+      ]
+    },
+    {
+      "id": "event-invite",
+      "title": "Webinar-Einladung",
+      "audience": "contact",
+      "entry": {
+        "type": "segment",
+        "segmentId": "manufacturing"
+      },
+      "steps": [
+        {
+          "type": "email",
+          "messageId": "event-invitation"
+        }
+      ]
+    }
+  ]
+}

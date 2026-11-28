@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+output/
+dist/
+customer-context.json
+
+*-journal.jsonl
+*-plan.json
+metadata.json
+ci-native.json
+
+customer-profile.json
+brand-profile.json
+environment-profile.json
+*-demo-output/

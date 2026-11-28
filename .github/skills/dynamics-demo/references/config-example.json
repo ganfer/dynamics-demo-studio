@@ -1,0 +1,9 @@
+{
+  "seed": 42, "as_of": "2026-11-28", "history_days": 365,
+  "locale": "de-DE", "currency": "EUR", "business_model": "B2B",
+  "counts": {"accounts": 30, "contacts": 100, "opportunities": 60, "events": 5, "registrations": 60, "transactions": 300},
+  "products": [{"name": "CNC Servicepaket", "price": 2500}, {"name": "Maschinenmodul", "price": 18000}, {"name": "Wartung", "price": 1200}],
+  "roles": ["Einkaufsleitung", "Geschäftsführung", "Technische Leitung"],
+  "event_titles": ["Industrie-Webinar", "Produktdemo"],
+  "duplicate_rate": 0.10
+}
