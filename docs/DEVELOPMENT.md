@@ -36,7 +36,7 @@ python .github/skills/dynamics-demo/scripts/generate.py --config examples/pilot-
 python .github/skills/dynamics-demo/scripts/validate.py output/pilot
 ```
 
-Other entry points: render_emails.py and render_campaign.py in the skill scripts directory accept --config and --out. Output IDs are logical keys rather than Dataverse GUIDs. The same generator config produces identical CSVs but a fresh batch ID. See the skill's [campaign guide](../.github/skills/dynamics-demo/references/campaigns.md) and [branding guide](../.github/skills/dynamics-demo/references/branding.md).
+Other entry points: render_emails.py and render_campaign.py in the skill scripts directory accept --config and --out. Output IDs are logical keys rather than Dataverse GUIDs. Each new demo receives a fresh batch ID and distinct email/account names. Reproduce CSVs offline only with the saved batch ID and seed; never reuse a batch to create more records. See the skill's [campaign guide](../.github/skills/dynamics-demo/references/campaigns.md) and [branding guide](../.github/skills/dynamics-demo/references/branding.md).
 
 ## Native integration and boundaries
 
@@ -49,3 +49,5 @@ Official platform documentation:
 
 ## Quality checks
 Install development-only tooling with `python -m pip install -r requirements-dev.txt`. Run `python -m ruff check package.py tools tests .github/skills/dynamics-demo/scripts` and `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report --fail-under=60`. CI also runs checksum-pinned Actionlint and Gitleaks from official releases. These tools are not included in the installation ZIPs. Keep new code clean; existing style is intentionally not mass-reformatted.
+
+The quality gate also fetches the official Microsoft manifest schema, validates with the development-only jsonschema package and measures branch coverage. The packaged offline runtime remains standard-library only. See [Demo sessions](../.github/skills/dynamics-demo/references/demo-session.md).

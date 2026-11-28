@@ -73,3 +73,7 @@ class NativePlanTests(unittest.TestCase):
     def test_native_marketing_blocked_until_contract_tested(self):
         self.plan["operations"][0]["kind"]="email_draft"
         with self.assertRaises(ValueError): validate(self.plan)
+
+    def test_plan_must_reference_bundle(self):
+        del self.plan["bundle_sha256"]
+        with self.assertRaises(ValueError): validate(self.plan)

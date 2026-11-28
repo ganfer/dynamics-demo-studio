@@ -1,11 +1,14 @@
 """Offline plan integrity helper; never calls a connector or authorizes a write."""
 import argparse
+import csv
 import hashlib
 import json
 import re
 import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
+from decimal import Decimal
+from demo_session import verify as verify_bundle
 
 KINDS = {"account", "contact", "open_opportunity", "email_draft", "segment_draft", "journey_draft"}
 DATA_KINDS = {"account", "contact", "open_opportunity"}
@@ -52,6 +55,7 @@ def validate(plan):
     require(nonempty(plan.get("batch_id")), "Batch ID required")
     uuid.UUID(plan["batch_id"])
     emails=set()
+    require(isinstance(plan.get("bundle_sha256"),str) and bool(re.fullmatch(r"[0-9a-f]{64}",plan["bundle_sha256"])), "Verified bundle inventory digest required")
     ops = plan.get("operations")
     require(isinstance(ops, list) and 1 <= len(ops) <= 100, "Use 1–100 operations per plan")
     seen = set()
@@ -145,6 +149,44 @@ def verify(sealed, current_target, approved_digest):
     require(plan["target"] == current_target, "Target changed; rebuild and reapprove")
     return plan
 
+
+def check_bundle(plan, directory):
+    """Verify exact source batch and logical record values; does not authorize tool execution."""
+    validate(plan)
+    root=Path(directory)
+    session=verify_bundle(root)
+    require(session["batch_id"]==plan["batch_id"],"Bundle batch mismatch")
+    require(hashlib.sha256((root/"bundle-integrity.json").read_bytes()).hexdigest()==plan["bundle_sha256"],"Wrong approved bundle")
+    tables={}
+    for kind,table,key in (("account","accounts","account_id"),("contact","contacts","contact_id"),("open_opportunity","opportunities","opportunity_id")):
+        with (root/"data"/(table+".csv")).open(encoding="utf-8-sig",newline="") as f:
+            tables[kind]=(table,{row[key]:row for row in csv.DictReader(f)})
+    resolved={}
+    for op in plan["operations"]:
+        table,rows=tables[op["kind"]]
+        prefix="data/"+table+".csv:"
+        require(op["source"].startswith(prefix),"Wrong source table")
+        row=rows.get(op["source"][len(prefix):])
+        require(row is not None,"Unknown source row")
+        fields=op["arguments"][op["binding"]["fields_key"]]
+        if op["kind"]=="account":
+            require(fields["name"]==row["name"],"Account name differs from source")
+            if "numberofemployees" in fields: require(fields["numberofemployees"]==int(row["employee_count"]),"Employee count differs")
+        elif op["kind"]=="contact":
+            for field,key in (("firstname","first_name"),("lastname","last_name"),("emailaddress1","email"),("jobtitle","job_title")):
+                require(fields.get(field,"")==row[key],"Contact field differs from source: "+field)
+            ref=fields.get("parentcustomerid")
+            require((resolved.get(ref["$ref"]) if ref else "")==row["account_id"],"Wrong contact parent")
+        else:
+            require(row["status"]=="Open" and fields["name"]==row["name"],"Opportunity must match open source")
+            require(Decimal(str(fields["estimatedvalue"]))==Decimal(row["amount"]),"Opportunity amount differs")
+            require(str(fields.get("estimatedclosedate",""))[:10]==row["close_date"],"Opportunity close date differs")
+            for field,key in (("parentaccountid","account_id"),("parentcontactid","contact_id")):
+                ref=fields.get(field)
+                if ref: require(resolved.get(ref["$ref"])==row[key],"Wrong opportunity parent")
+        resolved[op["id"]]=op["source"][len(prefix):]
+    return plan
+
 def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -158,6 +200,7 @@ def main():
     v.add_argument("--sealed", required=True)
     v.add_argument("--current-target", required=True)
     v.add_argument("--approved-digest", required=True)
+    v.add_argument("--bundle", required=True)
     args = parser.parse_args()
     if args.command == "seal":
         result = seal(load(args.plan))
@@ -166,6 +209,7 @@ def main():
         print(result["sha256"])
     else:
         plan = verify(load(args.sealed), load(args.current_target), args.approved_digest)
+        check_bundle(plan, args.bundle)
         print(json.dumps({"batch_id": plan["batch_id"], "operations": len(plan["operations"]),
                           "status": "integrity_verified_not_authorized"}))
 

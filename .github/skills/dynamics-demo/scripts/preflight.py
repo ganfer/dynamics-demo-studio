@@ -100,6 +100,10 @@ def assess(data):
         blockers = [k for k in REQUIRED[scope] if report[k]["status"] != "pass"]
         results[scope] = {"status": "blocked" if blockers else "checks_passed",
                           "blockers": blockers}
+    for scope in scopes:
+        results[scope]["native_write_contract_available"] = scope=="sales"
+        if scope=="marketing":
+            results[scope]["deployment_limitation"]="Native marketing writes disabled pending tested tool-specific contracts"
     return {"target_url": target, "checks": report, "scopes": results,
             "offline_available": True, "write_authorized": False}
 
