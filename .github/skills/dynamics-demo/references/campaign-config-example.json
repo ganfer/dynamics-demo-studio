@@ -39,7 +39,8 @@
           "body": "Ein beispielhaftes Webinar zeigt mögliche Ansätze für die digitale Fertigung."
         }
       ],
-      "ctaLabel": "Themen entdecken"
+      "ctaLabel": "Themen entdecken",
+      "layout": "product-spotlight"
     },
     {
       "id": "event-invitation",
@@ -390,6 +391,27 @@
         {
           "type": "email",
           "messageId": "newsletter"
+        },
+        {
+          "type": "condition",
+          "label": "Newsletter geöffnet?",
+          "rule": {
+            "interaction": "email_opened",
+            "messageId": "newsletter",
+            "timeoutHours": 72
+          },
+          "yes": [
+            {
+              "type": "email",
+              "messageId": "lead-nurturing"
+            }
+          ],
+          "no": [
+            {
+              "type": "email",
+              "messageId": "event-invitation"
+            }
+          ]
         }
       ]
     },

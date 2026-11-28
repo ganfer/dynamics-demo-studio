@@ -69,7 +69,7 @@ def validate_steps(steps,messages,depth=0,budget=None,prior=None):
         elif kind=='condition':
             text(step['label'])
             rule=step.get('rule')
-            if rule is not None:
+            if 'rule' in step:
                 if (not isinstance(rule,dict) or set(rule)!={'interaction','messageId','timeoutHours'}
                         or rule['interaction'] not in {'email_opened','email_link_clicked'}
                         or rule['messageId'] not in prior or type(rule['timeoutHours']) is not int

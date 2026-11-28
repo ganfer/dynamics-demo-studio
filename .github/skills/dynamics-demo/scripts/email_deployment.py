@@ -19,9 +19,9 @@ def plan(bundle, request):
     session = verify_bundle(root)
     require(json.loads((root/"bundle-manifest.json").read_text())["synthetic"] is True,
             "Synthetic bundle required")
-    require(isinstance(request, dict) and set(request) ==
-            {"target", "message_ids", "outreach_skill", "evidence"} or
-            isinstance(request,dict) and set(request)=={"target","message_ids","outreach_skill","evidence","asset_bindings"}, "Invalid email request")
+    required_keys={"target","message_ids","outreach_skill","evidence"}
+    require(isinstance(request,dict) and set(request) in (required_keys,required_keys|{"asset_bindings"}),
+            "Invalid email request")
     target = validate_target(request["target"])
     require(nonempty(request["outreach_skill"]), "Actual official Customer Outreach skill required")
     evidence = request["evidence"]
@@ -59,7 +59,7 @@ def plan(bundle, request):
         m, item = messages[key], reviewed[key]
         require(item["status"] == "draft_only" and m["subject"] == item["subject"]
                 and m["preheader"] == item["preheader"], "Email source mismatch")
-        # Relative preview images are not tenant assets. Preserve colors and copy, use text logo.
+        # Use only separately reviewed native asset URLs; local preview paths never enter native HTML.
         logo=next((urls[n] for n in urls if n.startswith("logo.")),None)
         hero=next((urls[n] for n in urls if n.startswith(key+"-hero.")),None)
         body = render(config["brand"],m,logo,hero)

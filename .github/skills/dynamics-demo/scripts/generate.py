@@ -50,7 +50,8 @@ def run(config, out):
     for i in range(n['accounts']):
         stem=stems[i%len(stems)] if stems else ('Laborverbund' if locale=='de-DE' and 'labor' in config.get('industry','').lower() else 'Demo')
         suffix='GmbH' if locale=='de-DE' else 'LLC'
-        name=f'{stem} – Demo {batch.hex[:12]} {i+1:05d} {suffix}'
+        name=(f'{stem} – Demo {batch.hex[:12]} {i+1:05d} {suffix}' if stems or stem!='Demo'
+              else f'Demo {batch.hex[:12]} {i+1:05d} {suffix}')
         add('accounts',ident('A',i),name,config.get('industry','Synthetic business'),r.randint(10,5000))
     first,last = POOLS[locale]
     for i in range(n['contacts']):

@@ -24,6 +24,7 @@ PACKAGE_FILES = (
     "references/journeys-pilot.md",
     "references/native-emails.md",
     "references/native-first.md",
+    "references/ci-data-adoption.md",
     "references/email-config-example.json",
     "references/environment.md",
     "references/native-deployment.md",
