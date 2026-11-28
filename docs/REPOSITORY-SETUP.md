@@ -29,3 +29,6 @@ The main branch is unprotected. The rulesets endpoint returned a plan restrictio
 
 ## Private repository without paid protection
 The owner has chosen to keep the repository private without a paid plan. Use PRs and successful CI voluntarily; the shared quality gate also runs before publishing from main, even for direct pushes. This is not branch protection: someone with write access can alter the workflow itself. Review workflow changes especially carefully. Immutable releases and native secret scanning are optional only if available at no additional cost; no paid service is required by the committed workflows.
+
+## Possible public distribution
+The owner is considering a public repository and consultant website, but visibility and license remain unchanged pending [Public release review](PUBLIC-RELEASE.md). After approval, revisit main protection and security features available for public repositories. The Pages workflow is gated by public visibility and PAGES_PUBLIC_APPROVED; no deployment is authorized by this document. See [Website](WEBSITE.md).
