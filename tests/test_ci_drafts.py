@@ -15,15 +15,10 @@ class DraftTests(unittest.TestCase):
     def test_wrong_audience(self):
         self.config['segments'][0]['base_entity']='lead'
         with self.assertRaises(ValueError): build_plan(self.config)
-    def test_sequence(self):
-        p=build_plan(self.config); dv=Mock(org_url=p['url']); dv.identity.return_value=p['organization_id']; ids=[str(uuid.uuid4()) for _ in range(3)]
-        dv.request.side_effect=[({},f"{p['url']}/api/data/v9.2/msdynmkt_segmentdefinitions({ids[0]})"),({},f"{p['url']}/api/data/v9.2/msdynmkt_segments({ids[1]})"),{'msdynmkt_journeyid':ids[2],'msdynmkt_isvalid':True}]
-        with tempfile.TemporaryDirectory() as d:
-            log=Path(d)/'log'; apply(dv,p,digest(p),log); self.assertIn('complete',log.read_text())
-        self.assertEqual(dv.request.call_args_list[1].args[2]['msdynmkt_sourcesegmentuid'],ids[0]); self.assertEqual(dv.request.call_count,3)
-    def test_invalid_native_validation_stops(self):
-        self.config['segments']=[]; p=build_plan(self.config); dv=Mock(org_url=p['url']); dv.identity.return_value=p['organization_id']; dv.request.return_value={'msdynmkt_journeyid':str(uuid.uuid4()),'msdynmkt_isvalid':False}
+    def test_native_writes_blocked(self):
+        p=build_plan(self.config); dv=Mock(org_url=p['url'])
         with tempfile.TemporaryDirectory() as d:
             log=Path(d)/'log'
             with self.assertRaises(ValueError): apply(dv,p,digest(p),log)
-            self.assertIn('"validation_passed": false',log.read_text()); self.assertNotIn('complete',log.read_text())
+            self.assertFalse(log.exists())
+        dv.request.assert_not_called()

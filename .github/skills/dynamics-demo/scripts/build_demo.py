@@ -65,4 +65,9 @@ def build(context, out, data_config=None, campaign_config=None, parent_session=N
     return archive
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--context',required=True); p.add_argument('--out',required=True); p.add_argument('--data-config'); p.add_argument('--campaign-config'); p.add_argument('--parent-session'); a=p.parse_args(); print(build(a.context,a.out,a.data_config,a.campaign_config,a.parent_session))
+    p=argparse.ArgumentParser(); p.add_argument('--context',required=True); p.add_argument('--out',required=True); p.add_argument('--data-config'); p.add_argument('--campaign-config'); p.add_argument('--parent-session'); p.add_argument('--debug',action='store_true'); a=p.parse_args()
+    try:
+        print(build(a.context,a.out,a.data_config,a.campaign_config,a.parent_session))
+    except (ValueError,KeyError,TypeError,OSError,ArithmeticError) as exc:
+        if a.debug: raise
+        p.exit(2,'Demo could not be generated / Demo konnte nicht erstellt werden. Check the input configuration, asset paths and output directory / Eingaben, Bilder und Zielordner prüfen. ('+type(exc).__name__+')\n')

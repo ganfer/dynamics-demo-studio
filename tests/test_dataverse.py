@@ -33,8 +33,22 @@ class AdapterTests(unittest.TestCase):
     def test_approval_and_create_only(self):
         p=self.plan(); dv=Mock(org_url=p['url']); dv.identity.return_value=p['organization_id']; log=self.base/'log'
         with self.assertRaises(ValueError): apply(dv,p,'bad',log)
-        dv.request.assert_not_called(); apply(dv,p,digest(p),log)
-        self.assertEqual(dv.request.call_count,len(p['operations'])); self.assertTrue(all(c.args[1]=='PATCH' and c.args[3]=={'If-None-Match':'*'} for c in dv.request.call_args_list)); self.assertIn('complete',log.read_text())
+        dv.request.assert_not_called()
+        by_target={f"{o['entity_set']}({o['id']})":o for o in p['operations']}
+        def request(target,method='GET',body=None,headers=None):
+            if method=='PATCH': return {}
+            op=by_target[target]
+            result={op['primary_id']:op['id'],'@odata.etag':'W/"1"'}
+            for key,value in op['payload'].items():
+                if key.endswith('@odata.bind'):
+                    result['_parentcustomerid_value']=value.split('(')[-1].rstrip(')')
+                else: result[key]=value
+            return result
+        dv.request.side_effect=request
+        apply(dv,p,digest(p),log)
+        self.assertEqual(dv.request.call_count,2*len(p['operations']))
+        self.assertTrue(all(c.args[1]=='PATCH' and c.args[3]=={'If-None-Match':'*'} for c in dv.request.call_args_list[::2]))
+        self.assertIn('created_verified',log.read_text()); self.assertIn('complete',log.read_text())
     def test_collision_stops(self):
         p=self.plan(); dv=Mock(org_url=p['url']); dv.identity.return_value=p['organization_id']; dv.request.side_effect=RuntimeError('HTTP 412'); log=self.base/'log'
         with self.assertRaises(RuntimeError): apply(dv,p,digest(p),log)
@@ -48,3 +62,11 @@ class AdapterTests(unittest.TestCase):
     def test_reject_url(self):
         for url in ('https://evil.com','https://x.crm.dynamics.com.evil.com','https://x.crm.dynamics.com@evil.com','http://x.crm.dynamics.com','https://x.crm.dynamics.com/path'):
             with self.assertRaises(ValueError): origin(url)
+
+    def test_failed_readback_stops(self):
+        p=self.plan(); dv=Mock(org_url=p['url']); dv.identity.return_value=p['organization_id']
+        dv.request.side_effect=[{},{}]
+        log=self.base/'log'
+        with self.assertRaises((ValueError,KeyError)): apply(dv,p,digest(p),log)
+        self.assertIn('created_unverified',log.read_text())
+        self.assertNotIn('complete',log.read_text())
