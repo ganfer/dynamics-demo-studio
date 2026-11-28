@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "as_of": "2026-11-28",
+  "history_days": 365,
+  "locale": "de-DE",
+  "currency": "EUR",
+  "business_model": "B2B",
+  "counts": {
+    "accounts": 2,
+    "contacts": 4,
+    "opportunities": 0,
+    "events": 0,
+    "registrations": 0,
+    "transactions": 0
+  },
+  "products": [
+    {
+      "name": "Synthetic service package",
+      "price": 2500
+    }
+  ],
+  "roles": [
+    "Einkaufsleitung",
+    "Geschäftsführung",
+    "Technische Leitung"
+  ],
+  "event_titles": [
+    "Demo webinar"
+  ],
+  "duplicate_rate": 0
+}
