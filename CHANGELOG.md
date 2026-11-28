@@ -1,6 +1,8 @@
 # Changelog
 
-Latest source milestone: automated native email draft orchestration via the official Cowork outreach skill, sealed generated content and actual draft readback required; live acceptance pending.
+Latest source milestone: native-first website entry, one dependency plan for Sales/email/static segment/linked draft journey operations, documented static segment payloads and verified receipt resolution. Actual tool and tenant acceptance pending.
+
+Previous source milestone: automated native email draft orchestration via the official Cowork outreach skill, sealed generated content and actual draft readback required; live acceptance pending.
 
 Previous source milestone: experimental native Journey template draft planning using the documented Microsoft custom API, with separate manual no-delivery activation review; other marketing writes remain guided. Host and tenant acceptance is pending.
 

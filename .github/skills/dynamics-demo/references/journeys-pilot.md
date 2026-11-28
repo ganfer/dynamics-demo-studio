@@ -49,3 +49,5 @@ Show this separate review and obtain explicit approval of digest. Before any hum
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/journeys-overview
 
 Microsoft documents broader outreach abilities; standalone CI MCP documents create_journey and validate_email, not an equivalent generic publish endpoint. No live host contract or tenant behavior has yet been validated for this implementation. This is an experimental, fail-closed plan and human handoff, not certified automation.
+
+For the default integrated demo prefer the official outreach draft route in native-first.md, using newly created verified segment and email IDs, without requiring a template. This document describes the optional template-specific and manual activation pilot only.
