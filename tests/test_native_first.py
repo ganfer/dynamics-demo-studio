@@ -39,6 +39,9 @@ class NativeFirstTests(unittest.TestCase):
         if n["kind"]=="members":
             params=n["payload"]["parameters"]
             rb["member_ids"]=params["EntityIds"]
+            rb["group_id"]=params["GroupId"]
+            if n["payload"]["effect"]=="verify_empty_group_only":
+                rb["read_only"]=True
             record=params["SegmentId"]
         if n["kind"]=="journey":
             rb["segment_id"]=n["payload"]["segment_id"]
@@ -96,6 +99,42 @@ class NativeFirstTests(unittest.TestCase):
         names=[r["name"] for r in rows(self.bundle,"accounts")]
         self.assertTrue(names[0].startswith("Avenquell Präzisionstechnik"))
         self.assertEqual(len(set(names)),len(names))
+
+    def test_empty_static_group_is_read_only_and_group_matches(self):
+        self.request["segment_members"]["newsletter-audience"]=[]
+        s=seal(plan(self.bundle,self.request))
+        receipts=[]
+        while True:
+            n=self.step(s,receipts)["operation"]
+            if n["id"]=="members:newsletter-audience":
+                break
+            receipts.append(self.receipt(n,len(receipts)))
+        self.assertIsNone(n["payload"]["api"])
+        self.assertEqual(n["payload"]["effect"],"verify_empty_group_only")
+        self.assertEqual(n["payload"]["parameters"]["EntityIds"],[])
+        receipt=self.receipt(n,len(receipts))
+        for field,value in (("read_only",False),("group_id",str(uuid.uuid4())),
+                            ("member_ids",[str(uuid.uuid4())])):
+            bad=copy.deepcopy(receipt)
+            bad["readback"][field]=value
+            with self.assertRaises(ValueError): self.step(s,receipts+[bad])
+        self.assertEqual(self.step(s,receipts+[receipt])["status"],"next")
+
+    def test_partial_failure_reports_previously_created_ids_and_pending(self):
+        s=seal(plan(self.bundle,self.request))
+        first=self.step(s,[])["operation"]
+        receipt=self.receipt(first,0)
+        second=self.step(s,[receipt])["operation"]
+        failed=self.receipt(second,1)
+        failed["status"]="unknown"
+        result=self.step(s,[receipt,failed])
+        self.assertEqual(result["status"],"stopped")
+        self.assertFalse(result["automatic_retry"])
+        self.assertEqual(result["native_ids"],{first["id"]:receipt["record_id"]})
+        self.assertEqual(result["progress"]["verified"]["count"],1)
+        self.assertEqual(result["progress"]["unresolved"]["operations"][0]["operation_id"],second["id"])
+        self.assertGreater(result["progress"]["pending"]["count"],0)
+        self.assertGreater(result["progress"]["blocked"]["count"],0)
 
     def test_blockers_and_receipts(self):
         req=copy.deepcopy(self.request)
