@@ -19,3 +19,7 @@ This is a manual integration test, not a claim that the hosted workflow has pass
 
 ## Report
 Record exact package version, host and installed plugin versions, supported capabilities, environment type (redact identifiers), expected vs actual counts, readback and draft status, and sanitized errors in approved work storage. Do not commit tenant metadata or real output to GitHub. Report unverified capabilities separately. No 1.0 readiness claim until the live acceptance tests and colleague onboarding have passed; unsupported native asset categories must be documented as explicit manual fallbacks.
+
+## Self-service onboarding (0.7)
+
+With a second consultant, test missing/unavailable tools (distinguish unknown from absent), initial Dataverse setup, wrong Customer Insights environment, expired login, confirmed role/policy blockers, missing CI MCP, recheck after user correction, and unavailable runtime. Verify actionable localized guidance and sanitized copyable administrator handoff. Confirm Sales-only readiness is not blocked by Customer Insights, no writes before a fresh explicit plan approval, no automatic admin changes, and offline generation remains usable without a connection. Record actual results; classifier unit tests do not establish live tool behavior.
