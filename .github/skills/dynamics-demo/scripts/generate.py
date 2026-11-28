@@ -2,6 +2,7 @@
 import argparse, csv, datetime as dt, hashlib, json, random, re, uuid
 from pathlib import Path
 from decimal import Decimal, ROUND_HALF_UP
+from input_checks import csv_text
 
 FIELDS = {
  'accounts': 'account_id name industry employee_count',
@@ -29,6 +30,11 @@ def run(config, out):
     if not products or any(not p['name'] or not Decimal(str(p['price'])).is_finite() or Decimal(str(p['price'])) <= 0 for p in products) or not roles or not titles: raise ValueError('Products, roles and event titles required')
     if model == 'B2C' and n['accounts'] != 0 or model in ('B2B','mixed') and n['accounts'] == 0: raise ValueError('Account count does not match business model')
     if not n['contacts'] and any(n[k] for k in ('opportunities','registrations','transactions')) or n['registrations'] > n['contacts'] * n['events']: raise ValueError('Insufficient parent rows or registration pairs')
+    for p in products: csv_text(p['name'], 'product name')
+    for value in roles: csv_text(value, 'role')
+    for value in titles: csv_text(value, 'event title')
+    csv_text(config.get('industry','Synthetic business'), 'industry')
+    if any(Decimal(money(p['price'])) <= 0 for p in products): raise ValueError('Price rounds to zero')
     data = {k: [] for k in FIELDS}; start = asof-dt.timedelta(days=history)
     def day(): return start+dt.timedelta(days=r.randint(0,history))
     def add(table, *values): data[table].append(dict(zip(FIELDS[table].split(), values)))

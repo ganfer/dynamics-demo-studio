@@ -71,10 +71,10 @@ def render(brand, message, logo=None, hero=None):
 </table><!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>'''
 
-def generate(config_path,out):
+def generate(config_path,out,allow_empty=False):
     config_path=Path(config_path).resolve(); out=Path(out)
     config=json.loads(config_path.read_text(encoding='utf-8')); brand=config['brand']; messages=config['messages']
-    if not isinstance(messages,list) or not 1<=len(messages)<=50: raise ValueError('1..50 messages required')
+    if not isinstance(messages,list) or not (0 if allow_empty else 1)<=len(messages)<=50: raise ValueError('1..50 messages required')
     ids=set()
     for m in messages:
         if m['type'] not in TYPES or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,79}',m['id']) or m['id'] in ids: raise ValueError('Invalid or duplicate message id/type')
@@ -85,7 +85,7 @@ def generate(config_path,out):
     for m in messages:
         hero=asset(m.get('hero'),config_path.parent,out,m['id']+'-hero')
         (out/(m['id']+'.html')).write_text(render(brand,m,logo,hero),encoding='utf-8')
-        plain='\n\n'.join([m['headline'],m['intro']]+[s['heading']+'\n'+s['body'] for s in m['sections']]+[m['ctaLabel'],'DEMO DRAFT – DO NOT SEND'])
+        plain='\n\n'.join([m['headline'],m['intro']]+[s['heading']+'\n'+s['body'] for s in m['sections']]+[m['ctaLabel'],'DEMO-ENTWURF – NICHT SENDEN' if brand.get('language','de-DE').lower().startswith('de') else 'DEMO DRAFT – DO NOT SEND'])
         (out/(m['id']+'.txt')).write_text(plain,encoding='utf-8')
         meta.append({k:m[k] for k in ('id','type','subject','preheader','ctaLabel')}|{'status':'draft_only','ctaDestination':'UNBOUND','personalization':'UNBOUND','complianceProfile':'UNBOUND','messagePurpose':'REVIEW_REQUIRED'})
     (out/'brand-profile.json').write_text(json.dumps(brand,indent=2,ensure_ascii=False),encoding='utf-8')
