@@ -14,3 +14,5 @@ Use the actual generated ZIP, not a pretend link. State row counts, number of ma
 
 ## Default settings
 Use relevant Sales, Journeys and Data scenarios; seed 42, current date, 365 days history, .invalid emails, 10% synthetic duplicate rate for Data demos. Choose language and currency from context and clearly mark assumptions. Use de-DE or en-US for synthetic person names. Treat customer output as work data. Do not upload it to the source repository.
+
+Show verified versus inferred facts, customer-specific story, counts and calculated synthetic KPIs, preview links, unresolved branding and native steps. List requested items that cannot be generated. Do not claim verified visual branding or native deployment based on file validation. Keep default volumes aligned with SKILL.md and scenarios.md.
