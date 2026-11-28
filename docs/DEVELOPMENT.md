@@ -5,7 +5,7 @@ Use Python 3.12 for CI and release builds. The offline scripts require only the 
 | Path | Purpose |
 |---|---|
 | `.github/skills/dynamics-demo/` | Portable agent instructions, offline helper scripts and fictional example configs |
-| `packaging/` | Microsoft 365 manifest and icons; manifest version is canonical |
+| `packaging/` | Microsoft 365 manifest and icons; manifest version is a development baseline |
 | `tools/local/` | Experimental authenticated adapters for authorized human-operated local pilots; never included in hosted packages |
 | `examples/` | Standalone fictional pilot fixture |
 | `tests/` | Unit, mocked adapter, packaging and documentation consistency tests |
@@ -19,7 +19,7 @@ python -m unittest discover -s tests
 python package.py
 ```
 
-Outputs: dist/dynamics-demo-skill.zip and dist/dynamics-demo-plugin.zip. The packaging script uses an explicit allowlist; review updates when adding a portable file. Never commit generated ZIPs. For a release use the [release workflow](RELEASING.md).
+Outputs: dist/dynamics-demo-skill.zip and dist/dynamics-demo-plugin.zip. The packaging script uses an explicit allowlist; review updates when adding a portable file. Never commit generated ZIPs. For a release use the [release workflow](RELEASING.md). It assigns the version and builds both ZIPs using package.py --version VERSION without modifying tracked source files.
 
 ## Generate a complete fictional example
 

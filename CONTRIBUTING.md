@@ -8,6 +8,6 @@ python -m unittest discover -s tests
 python package.py
 ```
 
-Use Python 3.12 for release builds. Prefer standard-library dependencies, document any new dependencies, and add tests for new behavior and failure paths. Preserve the public skill contract, stable app ID and safe offline default. Keep the manifest version and changelog consistent for releases; do not hand-edit build artifacts. See docs/RELEASING.md.
+Use Python 3.12 for release builds. Prefer standard-library dependencies, document any new dependencies, and add tests for new behavior and failure paths. Preserve the public skill contract, stable app ID and safe offline default. Maintain the source baseline and milestone changelog consistently; the release workflow assigns actual versions automatically. Do not hand-edit build artifacts. See docs/RELEASING.md.
 
 This is a private internal pilot. Contribution and distribution are subject to employer, customer and IP policies; no public license is granted.

@@ -1,21 +1,40 @@
 name: Release
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Explicit MAJOR.MINOR.PATCH (e.g. 0.9.0 or 1.0.0)'
+        required: true
+        type: string
+      stable:
+        description: 'Publish stable (1.x or higher; only after acceptance)'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'tools/release_version.py'
+      - 'package.py'
+      - 'tests/test_release_version.py'
+      - 'tests/test_repository.py'
 permissions:
   contents: read
 concurrency:
-  group: release
+  group: ${{ github.event_name == 'pull_request' && format('release-check-{0}', github.event.pull_request.number) || 'release' }}
+  queue: max
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.version }}
+      skip: ${{ steps.version.outputs.skip }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      previous_tag: ${{ steps.version.outputs.previous_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -23,24 +42,27 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Validate release version
+      - name: Resolve next release version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version || '' }}
+          STABLE: ${{ inputs.stable && 'true' || 'false' }}
         run: |
-          python - <<'PY'
-          import json, os, re
-          from pathlib import Path
-          v = json.loads(Path('packaging/manifest.json').read_text())['version']
-          if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', v):
-              raise SystemExit('Expected MAJOR.MINOR.PATCH in manifest')
-          ref = os.environ['GITHUB_REF']
-          if ref.startswith('refs/tags/') and ref != 'refs/tags/v' + v:
-              raise SystemExit('Tag and plugin manifest version differ')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write('version=' + v + '\n')
-          PY
-      - run: python -m unittest discover -s tests
-      - run: python package.py
-      - name: Build example and version release assets
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/tags?per_page=100" > "$RUNNER_TEMP/tags.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          baseline=$(python -c 'import json; print(json.load(open("packaging/manifest.json"))["version"])')
+          python tools/release_version.py --tags "$RUNNER_TEMP/tags.json" --releases "$RUNNER_TEMP/releases.json" --baseline "$baseline" --sha "$GITHUB_SHA" --requested "$REQUESTED" --stable "$STABLE"
+      - if: steps.version.outputs.skip != 'true'
+        run: python -m unittest discover -s tests
+      - if: steps.version.outputs.skip != 'true'
+        name: Build versioned plugin and skill
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python package.py --version "$VERSION"
+      - if: steps.version.outputs.skip != 'true'
+        name: Build example and release assets
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -52,14 +74,50 @@ jobs:
           python .github/skills/dynamics-demo/scripts/build_demo.py --context "$refs/context-example.json" --data-config "$refs/config-example.json" --campaign-config "$refs/campaign-config-example.json" --out "output/demo-studio-example"
           cp output/demo-studio-example.zip "release-assets/demo-studio-example-v$VERSION.zip"
           (cd release-assets && sha256sum *.zip > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.version.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-assets
           path: release-assets/
           if-no-files-found: error
           archive: true
-  publish:
+          retention-days: 14
+  verify:
     needs: build
+    if: needs.build.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: release-assets
+          digest-mismatch: error
+          skip-decompress: false
+      - name: Validate checksums and internal package versions
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        working-directory: release-assets
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          for f in *.zip; do unzip -tq "$f"; done
+          python - <<'PY'
+          import json, os
+          from zipfile import ZipFile
+          v = os.environ["VERSION"]
+          header = "Dynamics Demo Studio — " + v
+          with ZipFile(f"dynamics-demo-plugin-v{v}.zip") as z:
+              assert json.loads(z.read("manifest.json"))["version"] == v
+              assert header in z.read("skills/dynamics-demo/SKILL.md").decode()
+          with ZipFile(f"dynamics-demo-skill-v{v}.zip") as z:
+              assert header in z.read("SKILL.md").decode()
+          with ZipFile(f"demo-studio-example-v{v}.zip") as z:
+              assert "START-HERE.md" in z.namelist()
+          PY
+  publish:
+    needs: [build, verify]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -75,23 +133,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          PREVIOUS_TAG: ${{ needs.build.outputs.previous_tag }}
         run: |
           set -euo pipefail
           (cd release-assets && sha256sum -c SHA256SUMS.txt)
           tag="v$VERSION"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release already exists; refusing to overwrite."
-            exit 1
-          fi
+          # Fail closed on API errors. Do not overwrite or move existing tags/releases.
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/tags?per_page=100" > "$RUNNER_TEMP/tags.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python - "$tag" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          tag = sys.argv[1]
+          for file, key in (("tags.json","name"),("releases.json","tag_name")):
+              pages = json.loads((tmp / file).read_text())
+              if any(row[key] == tag for page in pages for row in page):
+                  raise SystemExit("Version already reserved; refusing to overwrite")
+          PY
           flags=()
-          if [[ "$VERSION" == 0.* ]]; then flags+=(--prerelease); fi
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
-            flags+=(--verify-tag)
-          else
-            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
-              echo "Tag already exists; run the workflow on that tag instead."
-              exit 1
-            fi
-          fi
+          if [[ "$PRERELEASE" == true ]]; then flags+=(--prerelease); fi
+          if [[ -n "$PREVIOUS_TAG" ]]; then flags+=(--notes-start-tag "$PREVIOUS_TAG"); fi
           gh release create "$tag" release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Dynamics Demo Studio $tag" --generate-notes "${flags[@]}" --draft
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false

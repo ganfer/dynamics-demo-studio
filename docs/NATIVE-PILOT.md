@@ -3,7 +3,7 @@
 This is a manual integration test, not a claim that the hosted workflow has passed. Use a fresh, authorized, isolated Sandbox with no live outbound processing. A successful offline test or ZIP upload does not validate real writes.
 
 ## Installation and setup
-- Install the candidate Cowork plugin matching the version in [the manifest](../packaging/manifest.json); record its exact build/release. Use the same build in both tenants. Preserve the stable app ID. Confirm organization approval, sharing and access for a second colleague.
+- Install the candidate Cowork plugin from the selected GitHub release; verify the version inside the packaged manifest and record its exact build/release. Use the same build in both tenants. Preserve the stable app ID. Confirm organization approval, sharing and access for a second colleague.
 - Admin installs Microsoft's Dataverse plugin. Enable Microsoft's Customer Insights plugin if licensed. Select and verify the same exact sandbox in both. Check tenant policy and connector permissions.
 - Start a new task: "Create a demo for https://example.com in [sandbox URL], two accounts, four contacts, one newsletter draft. Do not publish or send." Use fictional context, not a real brand for this pilot.
 

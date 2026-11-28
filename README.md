@@ -4,7 +4,7 @@ Customer-aware demo and presales assistant for Dynamics 365 Sales, Customer Insi
 
 [![CI](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/ci.yml)
 
-**Status: private pilot / pre-release.** The development version is defined in [the plugin manifest](packaging/manifest.json). Automated tests cover generators, packaging, plan helpers and mocked local adapters; installation, live native deployment and cross-tenant behavior still require the [integration pilot](docs/NATIVE-PILOT.md). No production use.
+**Status: private pilot / pre-release.** The source baseline is defined in [the plugin manifest](packaging/manifest.json); actual versions are assigned automatically in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases). Each successful main push creates a patch release, with manual version overrides via the release workflow. Automated tests cover generators, packaging, plan helpers and mocked local adapters; installation, live native deployment and cross-tenant behavior still require the [integration pilot](docs/NATIVE-PILOT.md). No production use.
 
 ## Get started
 

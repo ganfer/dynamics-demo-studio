@@ -1,6 +1,10 @@
 # Changelog
 
-Version entries describe source milestones. Published packages and release dates are listed in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+Version entries describe source milestones, not every automatic patch build. Published packages and release dates are listed in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+
+## Unreleased changes
+
+- Automatic patch releases after successful main pushes, explicit version override, consistent build-time package versioning and verified artifact roundtrip.
 
 ## [0.8.0] — 2026-11-28 (guided provisioning and cleanup pilot)
 
