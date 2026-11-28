@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
   "manifestVersion": "1.28",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "id": "8fe366a0-0811-53bf-be65-618e35da8206",
   "developer": {
     "name": "Dynamics Demo Studio",
@@ -15,7 +15,7 @@
   },
   "description": {
     "short": "Customer-aware Dynamics demo and branded campaign generator",
-    "full": "Create synthetic Dynamics 365 Sales and Customer Insights demo datasets, brand-aligned marketing drafts and consultant demo guides using public customer websites. Offline generation; optional approved read-only environment discovery."
+    "full": "Create synthetic Dynamics 365 Sales and Customer Insights demo datasets, brand-aligned marketing drafts and consultant demo guides using public customer websites. Optional approved sandbox deployment through separately connected official Microsoft tools where available; no sending or publishing."
   },
   "icons": {
     "color": "color.png",
