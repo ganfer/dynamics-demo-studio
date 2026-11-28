@@ -4,6 +4,10 @@ Version entries describe source milestones, not every automatic patch build. Pub
 
 ## Unreleased changes
 
+- Batch-scoped data, future events, linked logical Sales/CI Data/marketing tables, four email layouts and conditional/A/B journey blueprints.
+- Immutable demo session revisions and bundle inventories, versioned input shape schemas, exact Sales argument checks, receipt helper and local Sales readback. Native marketing writes disabled pending verified contracts.
+- Stable release acceptance gate, Microsoft manifest schema validation and branch coverage.
+
 - Five fictional industry regression scenarios, evidence structure checks, spreadsheet formula protection, stricter data validation, customer-specific localized demo guides and form-only campaign support.
 
 - Shared release quality gate, coverage, workflow lint, redacted secret scanning, deterministic installation ZIPs, release metadata and SPDX archive inventory.

@@ -2,6 +2,8 @@
 
 Use this workflow only if the user explicitly asks to create data in an environment. The ordinary website-only Quick Demo is offline. This skill is the orchestrator, not a connector. It never calls HTTP, acquires tokens, opens a browser to bypass approvals, or implements authentication. Use the official Microsoft Dataverse and Dynamics 365 Customer Insights plugins in Cowork. Discover their actually available tools/skills and input schemas at runtime. If the host cannot coordinate the tools, return the offline bundle and a precise handoff; never simulate a write.
 
+**Current schema-2 scope:** only mapped Sales create_record operations can be sealed. Marketing instructions below describe future pilot criteria; native marketing writes are blocked until exact draft-only tool contracts are tested. Use guided recipes now.
+
 ## Preflight required
 Follow references/troubleshooting.md before native planning and after any connection change. Evaluate fresh read-only observations using scripts/preflight.py. Unknown or blocked checks prevent the corresponding native scope. A ready subset requires explicit user approval; no automatic scope reduction. A report is not authorization and does not replace independent identity checks or plan sealing.
 
@@ -38,3 +40,5 @@ Sources (Microsoft Learn):
 
 ## Schema 2 hardening
 The hosted native plan now accepts only explicitly mapped Dataverse create_record calls with exactly two discovered argument keys (logical table and field object). Set each operation's connection to the verified target connection; binding contains table_key and fields_key. The field allowlist, actual email and opt-outs, and same-batch parent references are checked in the arguments. If the host uses a different tool schema, do not translate it into a fictitious one: return the offline bundle. Marketing writes are blocked by the schema-2 validator until real tool-specific draft contracts are verified and tested; the earlier marketing steps are future pilot requirements, not permission to bypass this gate. Old sealed plans must be rebuilt and reapproved. Host approvals and independent evidence remain required; the helper cannot enforce the actual connector call.
+
+Use scripts/deployment_journal.py --sealed sealed-plan.json --target current-target.json --approved-digest DIGEST --out journal-000.json to initialize. After each confirmed readback, append with --journal prior.json --receipt actual-receipt.json and a fresh --out path. Receipt keys: operation_id, status (created_verified/not_created_verified/unknown), evidence, and actual record_id/etag for verified creation. No continuation after an unresolved or not-created operation; reconcile outside the helper and never fabricate receipts. Use the exact batch email from the validated CSV, do not generate a different local part. Keep journals outside the sealed demo bundle. No automatic resume. Microsoft host approval remains independently required.

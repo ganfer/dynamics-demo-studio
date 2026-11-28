@@ -53,9 +53,9 @@ Host availability, licensing and organization policies apply. Installation and s
 | Area | Offline / guided capabilities | Native automation |
 | --- | --- | --- |
 | Customer discovery | Public company and brand research, evidence and assumptions separated | Not applicable |
-| Dynamics 365 Sales | Synthetic accounts, contacts, products and opportunities | Experimental accounts, contacts and open opportunities |
-| Customer Insights – Journeys | Branded emails, forms, landing pages, content blocks, segments, events and journey blueprints | Experimental draft emails, segments and journeys where supported |
-| Customer Insights – Data | CRM/commerce CSVs, deduplication and matching recipes, transactions and truth-based validation | Guided source and unification setup only |
+| Dynamics 365 Sales | Synthetic core data plus linked leads, activities, quotes, orders and opportunity products | Experimental accounts, contacts and open opportunities |
+| Customer Insights – Journeys | Branded emails, forms, landing pages, content blocks, segments, events and journey blueprints | Guided only; native marketing writes blocked pending verified contracts |
+| Customer Insights – Data | CRM/commerce CSVs, matching recipes, transactions, alternative source variants, illustrative RFM, CLV and loyalty | Guided source and unification setup only |
 | Onboarding | Setup assistant, scoped preflight, troubleshooting and admin handoff | Read-only checks; no administrative changes |
 | Cleanup | Review-only plan and guided manual cleanup of verified, unchanged Sales records | No automatic deletion or rollback |
 
@@ -70,7 +70,10 @@ demo-package/
 ├── demo-guide.md
 ├── data/                 # Synthetic CSVs and validation manifest
 ├── campaign/             # HTML previews and logical blueprints
+├── extended-data/        # Linked logical Sales, marketing and CI Data tables
 ├── native-setup/         # Guided configuration recipes
+├── demo-session.json     # Revision identity
+├── bundle-integrity.json # Whole-bundle checksums
 └── bundle-manifest.json
 ```
 
@@ -78,13 +81,17 @@ Open `START-HERE.md` first and `campaign/index.html` for the marketing previews.
 
 ## Optional native deployment
 
-Native deployment is **experimental, opt-in and sandbox-only**. Cowork must provide the separately connected official Microsoft Dataverse and, for marketing, Customer Insights plugins. The shared skill contains neither credentials nor a native connector implementation.
+Native deployment is **experimental, opt-in and sandbox-only**. Cowork must provide the separately connected official Microsoft Dataverse plugin. Native marketing writes are disabled until tested tool-specific contracts exist; guided marketing setup remains available. The shared skill contains neither credentials nor a native connector implementation.
 
 The skill verifies available evidence about the target, identity, permissions and tool capabilities, prepares a specific deployment plan and requests explicit approval. Missing or unverified capabilities fall back to offline files. Forms, brand profiles, events and CI Data provisioning remain guided, not fully automated.
 
 No sending, publishing, activation, tool-driven deletion or administrative configuration changes. Never use production environments.
 
 [Native deployment](.github/skills/dynamics-demo/references/native-deployment.md) · [Guided provisioning](.github/skills/dynamics-demo/references/provisioning.md) · [Controlled cleanup](.github/skills/dynamics-demo/references/rollback.md)
+
+## Reuse a demo
+
+Keep a verified bundle in approved work storage and ask the skill to create a new revision. Each revision has a fresh batch ID, preserves session lineage and never inherits native approvals or targets. See [Demo sessions](.github/skills/dynamics-demo/references/demo-session.md).
 
 ## Documentation
 
@@ -97,7 +104,7 @@ No sending, publishing, activation, tool-driven deletion or administrative confi
 
 ## Project status
 
-Automated checks cover the generators, five fictional industry scenarios, plan helpers, mocked adapters, package integrity and reproducibility. Each successful push to main creates the next patch release. The source version baseline is in the [plugin manifest](packaging/manifest.json); published versions are listed in [Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+Automated checks cover the generators, five fictional industry scenarios, plan helpers, mocked adapters, package integrity and reproducibility. Each successful push to main creates the next patch pre-release. Stable releases require recorded acceptance of the exact candidate. The source version baseline is in the [plugin manifest](packaging/manifest.json); published versions are listed in [Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
 
 Live Copilot installation, native deployment, cross-tenant behavior and colleague acceptance remain unverified. The packages are not Microsoft-certified. This project is not a Microsoft product.
 

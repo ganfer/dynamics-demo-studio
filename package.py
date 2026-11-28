@@ -20,6 +20,7 @@ PACKAGE_FILES = (
     "references/config-example.json",
     "references/context-example.json",
     "references/discovery.md",
+    "references/demo-session.md",
     "references/email-config-example.json",
     "references/environment.md",
     "references/native-deployment.md",
