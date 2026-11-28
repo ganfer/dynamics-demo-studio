@@ -45,7 +45,7 @@ def refs(value):
 
 def validate(plan):
     require(isinstance(plan, dict), "Plan must be an object")
-    require(plan.get("schema_version") == 1, "Unknown plan schema")
+    require(plan.get("schema_version") == 2, "Unknown plan schema")
     validate_target(plan.get("target"))
     require(plan.get("isolated_confirmed") is True, "Isolation confirmation required")
     require(plan.get("draft_only") is True, "Draft-only required")
@@ -55,6 +55,7 @@ def validate(plan):
     require(isinstance(ops, list) and 1 <= len(ops) <= 100, "Use 1–100 operations per plan")
     seen = set()
     sources = set()
+    previous = {}
     for op in ops:
         require(isinstance(op, dict), "Operation must be an object")
         oid = op.get("id")
@@ -70,14 +71,52 @@ def validate(plan):
         require(isinstance(deps, list) and all(isinstance(x, str) and x in seen for x in deps)
                 and len(deps) == len(set(deps)), "Dependencies must be unique earlier operations")
         require(set(refs(args)) <= set(deps), "Undeclared GUID dependency")
-        # These labels are advisory checks, not validation of an arbitrary connector schema.
+        # Only a reviewed two-argument create_record contract is supported for Sales.
+        # Keys are discovered at runtime; an incompatible schema fails closed.
+        require(op.get("connection") == plan["target"]["connection"], "Operation connection mismatch")
+        binding = op.get("binding")
+        require(isinstance(binding, dict), "Reviewed argument binding required")
+        if op["kind"] in DATA_KINDS:
+            require(op["tool"].split("/")[-1].split(".")[-1] == "create_record", "Only explicit Dataverse create_record supported")
+            expected = {"account":"account","contact":"contact","open_opportunity":"opportunity"}[op["kind"]]
+            require(set(binding) == {"table_key","fields_key"}, "Exact table and field keys required")
+            tk, fk = binding["table_key"], binding["fields_key"]
+            require(nonempty(tk) and nonempty(fk) and tk!=fk and set(args)=={tk,fk}, "Unexpected tool arguments")
+            require(args[tk] == expected, "Table argument mismatch")
+            fields = args[fk]
+            require(isinstance(fields,dict) and fields, "Field object required")
+            allowed = {
+                "account":{"name","numberofemployees"},
+                "contact":{"firstname","lastname","emailaddress1","jobtitle","donotemail","donotbulkemail","donotphone","donotfax","donotpostalmail","parentcustomerid"},
+                "open_opportunity":{"name","estimatedvalue","estimatedclosedate","isrevenuesystemcalculated","parentaccountid","parentcontactid","transactioncurrencyid"}
+            }[op["kind"]]
+            require(set(fields)<=allowed, "Unsupported or unsafe field")
+            for key, value in fields.items():
+                if key in {"parentcustomerid","parentaccountid","parentcontactid"}:
+                    parent_kind = "contact" if key=="parentcontactid" else "account"
+                    require(isinstance(value,dict) and set(value)=={"$ref"} and previous.get(value["$ref"])==parent_kind, "Parent must be a same-batch approved reference")
+                elif key=="transactioncurrencyid":
+                    uuid.UUID(str(value))
+                else:
+                    require(not isinstance(value,(dict,list)), "Unexpected nested field")
+            if op["kind"]=="open_opportunity":
+                require(fields.get("isrevenuesystemcalculated") is False and ("parentaccountid" in fields or "parentcontactid" in fields), "Open opportunity mapping required")
+            if op["kind"]=="contact":
+                require(fields.get("donotemail") is True and fields.get("donotbulkemail") is True, "Actual contact arguments must opt out")
+                require(fields.get("emailaddress1")==op.get("contact_safety",{}).get("email"), "Actual email differs from reviewed email")
+                require(all(fields.get(k,True) is True for k in ("donotphone","donotfax","donotpostalmail")), "Unexpected contact channel permission")
+        else:
+            # No verified tool-specific marketing contracts yet: guided drafts only.
+            raise ValueError("Native marketing writes require a tested tool-specific contract")
+
         if op["kind"] == "contact":
             safety = op.get("contact_safety", {})
             require(isinstance(safety, dict) and safety.get("do_not_email") is True
                     and safety.get("do_not_bulk_email") is True, "Both contact opt-outs required")
             email = safety.get("email", "")
-            require(isinstance(email, str) and email.lower().endswith("@example.invalid"),
+            require(isinstance(email, str) and re.fullmatch(r"demo-"+uuid.UUID(plan["batch_id"]).hex+r"-[0-9]{6}@example\.invalid",email),
                     "Reserved synthetic email required")
+        previous[oid]=op['kind']
         seen.add(oid)
         sources.add(source)
     return plan

@@ -35,3 +35,6 @@ Sources (Microsoft Learn):
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/mcp-server-tools-reference
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/real-time-marketing-api-segment
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/developer/create-journey-template-api
+
+## Schema 2 hardening
+The hosted native plan now accepts only explicitly mapped Dataverse create_record calls with exactly two discovered argument keys (logical table and field object). Set each operation's connection to the verified target connection; binding contains table_key and fields_key. The field allowlist, actual email and opt-outs, and same-batch parent references are checked in the arguments. If the host uses a different tool schema, do not translate it into a fictitious one: return the offline bundle. Marketing writes are blocked by the schema-2 validator until real tool-specific draft contracts are verified and tested; the earlier marketing steps are future pilot requirements, not permission to bypass this gate. Old sealed plans must be rebuilt and reapproved. Host approvals and independent evidence remain required; the helper cannot enforce the actual connector call.

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "target": {
     "url": "https://example.crm.dynamics.com",
     "environment_id": "fictional-environment",
@@ -20,35 +20,55 @@
       "kind": "account",
       "effect": "create_only",
       "draft_or_inactive": true,
-      "tool": "example_tool_not_callable",
+      "tool": "fictional/create_record",
       "capability_evidence": "Fictional fixture; replace with actual tool schema and capability evidence",
       "source": "accounts.csv:A1",
       "arguments": {
-        "example_only": "Replace with exact discovered arguments"
+        "table": "account",
+        "fields": {
+          "name": "Demo fictional account"
+        }
       },
-      "depends_on": []
+      "depends_on": [],
+      "connection": "fictional-connection",
+      "binding": {
+        "table_key": "table",
+        "fields_key": "fields"
+      }
     },
     {
       "id": "contact:C1",
       "kind": "contact",
       "effect": "create_only",
       "draft_or_inactive": true,
-      "tool": "example_tool_not_callable",
+      "tool": "fictional/create_record",
       "capability_evidence": "Fictional fixture; replace with actual tool schema and capability evidence",
       "source": "contacts.csv:C1",
       "arguments": {
-        "example_only": "Replace with exact discovered arguments",
-        "parent": {
-          "$ref": "account:A1"
+        "table": "contact",
+        "fields": {
+          "firstname": "Demo",
+          "lastname": "Contact",
+          "emailaddress1": "demo-97f12cc9b483438b9e0cc3f51c442c01-000001@example.invalid",
+          "donotemail": true,
+          "donotbulkemail": true,
+          "parentcustomerid": {
+            "$ref": "account:A1"
+          }
         }
       },
       "depends_on": [
         "account:A1"
       ],
       "contact_safety": {
-        "email": "demo-97f12cc9-1@example.invalid",
+        "email": "demo-97f12cc9b483438b9e0cc3f51c442c01-000001@example.invalid",
         "do_not_email": true,
         "do_not_bulk_email": true
+      },
+      "connection": "fictional-connection",
+      "binding": {
+        "table_key": "table",
+        "fields_key": "fields"
       }
     }
   ]

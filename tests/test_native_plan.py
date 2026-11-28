@@ -57,3 +57,19 @@ class NativePlanTests(unittest.TestCase):
         self.plan["operations"][1]["source"] = self.plan["operations"][0]["source"]
         with self.assertRaises(ValueError):
             validate(self.plan)
+
+    def test_actual_optout_and_table_binding(self):
+        for key,value in (("donotemail",False),("emailaddress1","external@example.com"),("statecode",1)):
+            p=copy.deepcopy(self.plan); p["operations"][1]["arguments"]["fields"][key]=value
+            with self.assertRaises(ValueError): validate(p)
+        self.plan["operations"][0]["arguments"]["table"]="systemuser"
+        with self.assertRaises(ValueError): validate(self.plan)
+    def test_wrong_tool(self):
+        self.plan["operations"][0]["tool"]="update_record"
+        with self.assertRaises(ValueError): validate(self.plan)
+    def test_wrong_connection(self):
+        self.plan["operations"][0]["connection"]="other"
+        with self.assertRaises(ValueError): validate(self.plan)
+    def test_native_marketing_blocked_until_contract_tested(self):
+        self.plan["operations"][0]["kind"]="email_draft"
+        with self.assertRaises(ValueError): validate(self.plan)
