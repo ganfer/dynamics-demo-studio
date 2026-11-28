@@ -77,4 +77,5 @@ class PreflightTests(unittest.TestCase):
         scope = assess(self.data)["scopes"]["marketing"]
         self.assertFalse(scope["native_write_contract_available"])
         self.assertTrue(scope["experimental_template_draft_pilot"])
+        self.assertTrue(scope["experimental_outreach_email_drafts"])
         self.assertFalse(scope["automatic_publish_available"])
