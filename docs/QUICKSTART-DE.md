@@ -3,7 +3,7 @@
 Dynamics Demo Studio unterstützt dich bei der Vorbereitung kundenspezifischer Dynamics-Demos. Die aktuelle Version ist ein interner Pilot. Die native Bereitstellung in echten Tenants ist noch nicht end-to-end validiert.
 
 ## 1. Einmalig hinzufügen
-Erhalte das passende ZIP vom internen Verantwortlichen oder, sofern veröffentlicht und für dich zugänglich, aus [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases). Für die Installation kein Repository-ZIP verwenden.
+Erhalte das passende ZIP vom internen Verantwortlichen oder, sofern veröffentlicht und für dich zugänglich, aus [GitHub Releases](https://github.com/ganfer/dynamics-demo-studio/releases). Für die Installation kein Repository-ZIP verwenden.
 
 - Cowork: Plugins > Hinzufügen > Hochladen; das Plugin-ZIP auswählen. Teilen erfolgt über die Plugin-Freigabe, sofern IT dies erlaubt.
 - Copilot Chat: das persönliche Skill-ZIP über die Skill-Verwaltung hochladen, sofern diese Funktion verfügbar ist.

@@ -1,8 +1,10 @@
 # Changelog
 
-Version entries describe source milestones, not every automatic patch build. Published packages and release dates are listed in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+Version entries describe source milestones, not every automatic patch build. Published packages and release dates are listed in [GitHub Releases](https://github.com/ganfer/dynamics-demo-studio/releases).
 
 ## Unreleased changes
+
+- Update canonical repository URLs after the repository rename; preserve the plugin ID and historical release artifacts.
 
 - Batch-scoped data, future events, linked logical Sales/CI Data/marketing tables, four email layouts and conditional/A/B journey blueprints.
 - Immutable demo session revisions and bundle inventories, versioned input shape schemas, exact Sales argument checks, receipt helper and local Sales readback. Native marketing writes disabled pending verified contracts.

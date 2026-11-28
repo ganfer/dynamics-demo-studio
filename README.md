@@ -6,7 +6,7 @@
 
 AI-assisted presales preparation for Dynamics 365 Sales and Customer Insights — right inside Microsoft Copilot.
 
-[Get the latest release](https://github.com/ganfer/dynamics-demo-harness/releases) · [Quickstart (DE)](docs/QUICKSTART-DE.md) · [Build status](https://github.com/ganfer/dynamics-demo-harness/actions) · [Report an issue](https://github.com/ganfer/dynamics-demo-harness/issues/new/choose)
+[Get the latest release](https://github.com/ganfer/dynamics-demo-studio/releases) · [Quickstart (DE)](docs/QUICKSTART-DE.md) · [Build status](https://github.com/ganfer/dynamics-demo-studio/actions) · [Report an issue](https://github.com/ganfer/dynamics-demo-studio/issues/new/choose)
 
 **Private pilot · Pre-release · Sandbox only**
 
@@ -28,7 +28,7 @@ Dynamics Demo Studio turns public company information into a customer-specific d
 
 ## Quick start
 
-1. Open [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases) or obtain the approved pilot package from your maintainer.
+1. Open [GitHub Releases](https://github.com/ganfer/dynamics-demo-studio/releases) or obtain the approved pilot package from your maintainer.
 2. Choose the installation package for your Copilot host below. Do not upload the repository source ZIP.
 3. Start with a prompt like:
 
@@ -104,7 +104,7 @@ Keep a verified bundle in approved work storage and ask the skill to create a ne
 
 ## Project status
 
-Automated checks cover the generators, five fictional industry scenarios, plan helpers, mocked adapters, package integrity and reproducibility. Each successful push to main creates the next patch pre-release. Stable releases require recorded acceptance of the exact candidate. The source version baseline is in the [plugin manifest](packaging/manifest.json); published versions are listed in [Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+Automated checks cover the generators, five fictional industry scenarios, plan helpers, mocked adapters, package integrity and reproducibility. Each successful push to main creates the next patch pre-release. Stable releases require recorded acceptance of the exact candidate. The source version baseline is in the [plugin manifest](packaging/manifest.json); published versions are listed in [Releases](https://github.com/ganfer/dynamics-demo-studio/releases).
 
 Live Copilot installation, native deployment, cross-tenant behavior and colleague acceptance remain unverified. The packages are not Microsoft-certified. This project is not a Microsoft product.
 
