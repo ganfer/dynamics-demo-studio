@@ -4,7 +4,7 @@ Customer-aware demo and presales assistant for Dynamics 365 Sales, Customer Insi
 
 [![CI](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ganfer/dynamics-demo-harness/actions/workflows/ci.yml)
 
-**Status: private pilot / pre-release.** The source baseline is defined in [the plugin manifest](packaging/manifest.json); actual versions are assigned automatically in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases). Each successful main push creates a patch release, with manual version overrides via the release workflow. Automated tests cover generators, packaging, plan helpers and mocked local adapters; installation, live native deployment and cross-tenant behavior still require the [integration pilot](docs/NATIVE-PILOT.md). No production use.
+**Status: private pilot / pre-release.** The source baseline is defined in [the plugin manifest](packaging/manifest.json); actual versions are assigned automatically in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases). Each successful main push creates a patch release, with manual version overrides via the release workflow. Automated tests cover generators, packaging, five fictional industry scenarios, plan helpers and mocked local adapters; installation, live native deployment and cross-tenant behavior still require the [integration pilot](docs/NATIVE-PILOT.md). No production use.
 
 ## Get started
 
@@ -50,3 +50,5 @@ The Microsoft 365 plugin and skill packages are locally/CI tested, not Microsoft
 | Administrators | [Repository settings](docs/REPOSITORY-SETUP.md), [Tenant setup](.github/skills/dynamics-demo/references/administrator-guide.md), [Pilot checklist](docs/NATIVE-PILOT.md) |
 
 See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Privacy draft](docs/PRIVACY.md), [Terms draft](docs/TERMS.md) and [Licensing decision](docs/LICENSING.md). Keep customer outputs, real personal data, environment metadata and credentials in approved work storage, never in GitHub. This private pilot grants no public license.
+
+See [1.0 release readiness](docs/RELEASE-READINESS.md) for scope, manual acceptance and distribution requirements. Automated tests are not proof of live Copilot or native tenant behavior.

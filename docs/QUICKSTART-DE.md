@@ -34,3 +34,5 @@ Beim Tenantwechsel neu verbinden und prüfen. Keine Zugangsdaten im Chat eingebe
 Keine echten personenbezogenen Daten, kein Versand und keine Veröffentlichung. Halte Ergebnisse in freigegebener Arbeitsablage. Der Skill darf weder administrative Rechte vergeben noch eine andere Umgebung ungefragt auswählen.
 
 Weitere Details: [Troubleshooting](../.github/skills/dynamics-demo/references/troubleshooting.md), [Native Deployment](../.github/skills/dynamics-demo/references/native-deployment.md), [Provisioning](../.github/skills/dynamics-demo/references/provisioning.md).
+
+Die erzeugten Demo-Leitfäden enthalten kundenspezifische Szenarien und berechnete synthetische Kennzahlen. Die automatische Prüfung bewertet Datenkonsistenz und Paketstruktur, nicht die tatsächliche Website-Recherche oder Darstellung in Outlook. Für die interne Freigabe siehe [1.0-Abnahme](RELEASE-READINESS.md).

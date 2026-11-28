@@ -1,2 +1,4 @@
 # Internal pilot usage terms — draft
 For authorized synthetic demos and presales preparation only. Outputs are drafts; validate facts, brand permissions, data quality and tenant configuration before use. No live sending or publishing. Do not use production or attempt to bypass tenant restrictions. The skill is not a Microsoft product. No license or warranty terms have been selected for external distribution. Internal owner and IT approval are required before organization-wide deployment.
+
+Internal release review (draft): confirm authorized users and purpose, brand/asset permissions, ownership and sharing rights, scope of supported functions and manual steps, support responsibility and reporting process. Verify output independently; do not send or publish. Approval by the responsible organization is still required.
