@@ -1,9 +1,9 @@
-# Dynamics Demo Harness · 0.5.0
+# Dynamics Demo Studio
 Customer-aware synthetic demo planning and offline dataset generation for Dynamics 365 Sales, Customer Insights Journeys and Customer Insights Data. No hosting or external Python dependencies.
 
 ## Install
-- Microsoft 365 Copilot Chat (Premium, subject to tenant policy): Agents > More agents > dropdown next to Add > Upload skill. Upload the skill ZIP from the release, not the repository ZIP.
-- Cowork: Customize > Skills > Add dropdown > Upload skill. Upload the same personal skill ZIP. For sharing, use `dist/dynamics-demo-plugin.zip` via Cowork > Plugins > Add > Upload > Share. See [Quickstart](docs/QUICKSTART-DE.md).
+- Microsoft 365 Copilot Chat (Premium, subject to tenant policy): Agents > More agents > dropdown next to Add > Upload skill. Upload the skill ZIP from [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases), not the repository ZIP.
+- Cowork: Customize > Skills > Add dropdown > Upload skill. Upload the same personal skill ZIP. For sharing, use the plugin ZIP from GitHub Releases via Cowork > Plugins > Add > Upload > Share. See [Quickstart](docs/QUICKSTART-DE.md).
 - GitHub Copilot: open/clone the repository; the skill is in `.github/skills/dynamics-demo/SKILL.md`. Select or request the dynamics-demo skill.
 
 Example: `Analysiere https://example.com und schlage mir drei passende Dynamics-Demos vor. Generiere danach ein synthetisches Sales- und Customer-Insights-Dataset.`
@@ -44,3 +44,6 @@ Website research is performed by the host, not the Python code. If web access is
 
 ## Internal sharing pilot
 The plugin manifest uses a stable app ID. Its privacy and terms links point to draft documents in the private source repository: the owner must host approved, colleague-accessible notices and update `packaging/manifest.json` if required. The package has no embedded connector or tenant registration. Local ZIP checks are not Microsoft certification; upload and sharing require tenant policy approval. See [German quickstart](docs/QUICKSTART-DE.md).
+
+## Releases
+The version in `packaging/manifest.json` is canonical. See [release process](docs/RELEASING.md) and [changelog](CHANGELOG.md). Until the first GitHub Release is published, the previously committed v0.5.0 packages remain accessible [in this historical commit](https://github.com/ganfer/dynamics-demo-harness/tree/edcd7d04b09b99e0e28077149be0ac8509b4f7b7/releases/v0.5.0).

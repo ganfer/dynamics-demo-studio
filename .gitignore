@@ -15,3 +15,6 @@ customer-profile.json
 brand-profile.json
 environment-profile.json
 *-demo-output/
+
+release-assets/
+/releases/
