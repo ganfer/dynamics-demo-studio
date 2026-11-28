@@ -61,6 +61,8 @@ class WebsiteTests(unittest.TestCase):
             self.assertIn(".github/skills/dynamics-demo/SKILL.md",content)
             self.assertIn("~/.copilot/skills/dynamics-demo/",content)
             self.assertIn("AI-generated concept illustration",content)
+            self.assertIn("GitHub hosting logs IP addresses for security",content)
+            self.assertNotIn("No analytics, cookies or third-party scripts on this page.",content)
             self.assertIn('href="'+REPO+'/blob/main/LICENSE"',content)
             parser=Page(); parser.feed(content)
             self.assertEqual(len(parser.ids),len(set(parser.ids)))
