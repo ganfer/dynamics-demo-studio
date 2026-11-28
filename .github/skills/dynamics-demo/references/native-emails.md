@@ -23,3 +23,5 @@ Official Microsoft references:
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/use-customer-insights-copilot-cowork-skills
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/email-design
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/email-check-golive
+
+For a full native-first demo, the master dependency graph in native-first.md coordinates this email subplan with Sales, static segments and linked draft journeys. Reuse the same batch and target; do not generate a second unrelated email batch.
