@@ -28,7 +28,7 @@ Beim Tenantwechsel neu verbinden und prüfen. Keine Zugangsdaten im Chat eingebe
 
 ## Hilfe und Grenzen
 - „Hilf mir, Dynamics Demo Studio für meine Sandbox einzurichten.“ Der Skill zeigt erkannte Blocker, führt durch die Einrichtung und prüft anschließend erneut. Bei IT-Problemen formuliert er eine Supportanfrage.
-- „Führe mich durch die native Einrichtung meiner Marketing Forms / Brand Profiles / Events / CI Data.“ Die Konfigurationsrezepte liegen bei einem kombinierten Demo-Paket in native-setup/; es sind keine nativen Importdateien. Die Einrichtung bleibt geführt.
+- „Führe mich durch die native Einrichtung meiner Marketing Forms / Brand Profiles / Events / CI Data.“ Die Konfigurationsrezepte liegen bei einem entsprechend erzeugten Demo-Paket in native-setup/; es sind keine nativen Importdateien. Die Einrichtung bleibt geführt.
 - „Plane das Aufräumen meiner Demo.“ Nur mit ursprünglichem Bereitstellungsprotokoll und überprüfbaren Datensätzen. Der Skill erstellt einen separaten Prüfplan; keine automatische Löschung.
 
 Keine echten personenbezogenen Daten, kein Versand und keine Veröffentlichung. Halte Ergebnisse in freigegebener Arbeitsablage. Der Skill darf weder administrative Rechte vergeben noch eine andere Umgebung ungefragt auswählen.
