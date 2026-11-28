@@ -46,3 +46,6 @@ Official platform documentation:
 - https://learn.microsoft.com/en-us/plugins/build-copilot-chat-skills
 - https://learn.microsoft.com/copilot/cowork/use-cowork
 - https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills
+
+## Quality checks
+Install development-only tooling with `python -m pip install -r requirements-dev.txt`. Run `python -m ruff check package.py tools tests .github/skills/dynamics-demo/scripts` and `python -m coverage run -m unittest discover -s tests`, then `python -m coverage report --fail-under=60`. CI also runs checksum-pinned Actionlint and Gitleaks from official releases. These tools are not included in the installation ZIPs. Keep new code clean; existing style is intentionally not mass-reformatted.

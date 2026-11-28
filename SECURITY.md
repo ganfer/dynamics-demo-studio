@@ -15,3 +15,5 @@ Use the repository's Security tab to report privately if available. Otherwise co
 - Distribution and tenant permissions require organization approval.
 
 Rotate exposed credentials immediately and notify the responsible security team. Do not rely on git deletion to revoke a leaked secret.
+
+CI scans the tracked source snapshot using Gitleaks with redacted output and checks downloaded scanner binaries against pinned SHA-256 digests. This is not historical secret scanning or GitHub push protection. If a secret is found, revoke it before cleanup; do not add broad allowlists.

@@ -16,6 +16,12 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'tools/release_version.py'
+      - 'tools/release_assets.py'
+      - 'tools/quality.sh'
+      - 'requirements-dev.txt'
+      - 'ruff.toml'
+      - '.coveragerc'
+      - 'tests/test_release_assets.py'
       - 'package.py'
       - 'tests/test_release_version.py'
       - 'tests/test_repository.py'
@@ -39,9 +45,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
+      - name: Shared quality gate
+        run: bash tools/quality.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: coverage.xml
+          retention-days: 14
+          if-no-files-found: error
+          archive: true
       - name: Resolve next release version
         id: version
         env:
@@ -55,8 +71,6 @@ jobs:
           baseline=$(python -c 'import json; print(json.load(open("packaging/manifest.json"))["version"])')
           python tools/release_version.py --tags "$RUNNER_TEMP/tags.json" --releases "$RUNNER_TEMP/releases.json" --baseline "$baseline" --sha "$GITHUB_SHA" --requested "$REQUESTED" --stable "$STABLE"
       - if: steps.version.outputs.skip != 'true'
-        run: python -m unittest discover -s tests
-      - if: steps.version.outputs.skip != 'true'
         name: Build versioned plugin and skill
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -65,6 +79,8 @@ jobs:
         name: Build example and release assets
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           set -euo pipefail
           mkdir -p release-assets
@@ -73,7 +89,8 @@ jobs:
           refs=.github/skills/dynamics-demo/references
           python .github/skills/dynamics-demo/scripts/build_demo.py --context "$refs/context-example.json" --data-config "$refs/config-example.json" --campaign-config "$refs/campaign-config-example.json" --out "output/demo-studio-example"
           cp output/demo-studio-example.zip "release-assets/demo-studio-example-v$VERSION.zip"
-          (cd release-assets && sha256sum *.zip > SHA256SUMS.txt)
+          python tools/release_assets.py --directory release-assets --version "$VERSION" --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --previous-tag "$PREVIOUS_TAG" --prerelease "$PRERELEASE"
+          (cd release-assets && sha256sum *.zip release-metadata.json sbom.spdx.json CHANGELOG.md > SHA256SUMS.txt)
       - if: steps.version.outputs.skip != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -107,6 +124,16 @@ jobs:
           from zipfile import ZipFile
           v = os.environ["VERSION"]
           header = "Dynamics Demo Studio — " + v
+          from pathlib import Path
+          from hashlib import sha256
+          meta = json.loads(Path("release-metadata.json").read_text())
+          assert meta["version"] == v and meta["commit"] == os.environ["GITHUB_SHA"]
+          assert len(meta["archives"]) == 3
+          for entry in meta["archives"]:
+              assert sha256(Path(entry["name"]).read_bytes()).hexdigest() == entry["sha256"]
+          sbom = json.loads(Path("sbom.spdx.json").read_text())
+          assert sbom["spdxVersion"] == "SPDX-2.3" and len(sbom["packages"]) == 3
+          assert Path("CHANGELOG.md").read_text().startswith("# Dynamics Demo Studio v" + v)
           with ZipFile(f"dynamics-demo-plugin-v{v}.zip") as z:
               assert json.loads(z.read("manifest.json"))["version"] == v
               assert header in z.read("skills/dynamics-demo/SKILL.md").decode()

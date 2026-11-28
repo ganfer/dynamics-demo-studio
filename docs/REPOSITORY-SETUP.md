@@ -26,3 +26,6 @@ No administrative setting should be described as active until verified in GitHub
 
 ## Audit snapshot (2026-11-28)
 The main branch is unprotected. The rulesets endpoint returned a plan restriction for this private repository. Keep the repository private; use an eligible plan if enforcement is required. Until then follow the PR/CI convention voluntarily. Review the current settings again before claiming enforcement.
+
+## Private repository without paid protection
+The owner has chosen to keep the repository private without a paid plan. Use PRs and successful CI voluntarily; the shared quality gate also runs before publishing from main, even for direct pushes. This is not branch protection: someone with write access can alter the workflow itself. Review workflow changes especially carefully. Immutable releases and native secret scanning are optional only if available at no additional cost; no paid service is required by the committed workflows.

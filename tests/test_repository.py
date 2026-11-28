@@ -54,3 +54,15 @@ class RepositoryTests(unittest.TestCase):
                 self.assertIn("Dynamics Demo Studio — 0.9.42", z.read("SKILL.md").decode())
         self.assertEqual((ROOT / "packaging/manifest.json").read_bytes(), source_manifest)
         self.assertEqual((SKILL / "SKILL.md").read_bytes(), source_skill)
+
+    def test_installation_archives_reproducible(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            with patch.object(PACKAGE, "DIST", base/"first"):
+                PACKAGE.build("0.8.2")
+            with patch.object(PACKAGE, "DIST", base/"second"):
+                PACKAGE.build("0.8.2")
+            for name in ("dynamics-demo-skill.zip", "dynamics-demo-plugin.zip"):
+                self.assertEqual((base/"first"/name).read_bytes(), (base/"second"/name).read_bytes())

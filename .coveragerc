@@ -1,0 +1,10 @@
+[run]
+source = .
+branch = False
+omit =
+    */tests/*
+    */.venv/*
+    */output/*
+    */dist/*
+[report]
+show_missing = True
