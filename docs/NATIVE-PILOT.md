@@ -26,7 +26,7 @@ With a second consultant, test missing/unavailable tools (distinguish unknown fr
 
 ## Two-tenant acceptance matrix
 
-Use two separately authorized, independently verified isolated Sandboxes in different tenants. Use fictional customer A/B, a second consultant, and the exact same released package. Store evidence in approved work storage; never commit actual environment IDs or records. Mark each case Pass / Fail / Blocked / Not tested. Do not substitute a mock test for a real result.
+Use two separately authorized, independently verified isolated Sandboxes in different tenants. Use fictional customer A/B, a second consultant, and the exact same candidate package. Store evidence in approved work storage; never commit actual environment IDs or records. Mark each case Pass / Fail / Blocked / Not tested. Do not substitute a mock test for a real result.
 
 | Case | Tenant A | Tenant B | Acceptance |
 |---|---|---|---|
