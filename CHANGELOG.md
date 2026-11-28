@@ -4,6 +4,8 @@ Version entries describe source milestones, not every automatic patch build. Pub
 
 ## Unreleased changes
 
+- Shared release quality gate, coverage, workflow lint, redacted secret scanning, deterministic installation ZIPs, release metadata and SPDX archive inventory.
+
 - Automatic patch releases after successful main pushes, explicit version override, consistent build-time package versioning and verified artifact roundtrip.
 
 ## [0.8.0] — 2026-11-28 (guided provisioning and cleanup pilot)

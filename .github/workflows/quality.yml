@@ -1,0 +1,61 @@
+name: Quality gate
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned QA tools
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-dev.txt
+      - name: Critical Python lint
+        run: python -m ruff check package.py tools tests .github/skills/dynamics-demo/scripts
+      - name: Install verified workflow and secret scanners
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/qa-bin"
+          cd "$RUNNER_TEMP/qa-bin"
+          curl --fail --silent --show-error --location --retry 3 -o actionlint.tar.gz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz' | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          curl --fail --silent --show-error --location --retry 3 -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          echo "$RUNNER_TEMP/qa-bin" >> "$GITHUB_PATH"
+      - name: Validate workflow syntax
+        # actionlint 1.7.12 lacks GitHub's documented concurrency.queue key.
+        run: actionlint -shellcheck= -pyflakes= -ignore 'unexpected key "queue" for "concurrency" section'
+      - name: Scan tracked source snapshot for secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/secret-snapshot"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/secret-snapshot"
+          gitleaks dir "$RUNNER_TEMP/secret-snapshot" --redact=100 --no-banner
+      - name: Test and measure coverage
+        run: |
+          python -m coverage run -m unittest discover -s tests
+          python -m coverage report --fail-under=60
+          python -m coverage xml -o coverage.xml
+      - name: Publish coverage summary
+        run: |
+          echo '### Python line coverage' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
+          python -m coverage report >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: coverage.xml
+          retention-days: 14
+          if-no-files-found: error
+          archive: true

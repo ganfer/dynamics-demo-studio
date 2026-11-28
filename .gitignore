@@ -25,3 +25,8 @@ ci-native.json
 /journal.json
 /receipts.json
 /cleanup.json
+
+.coverage
+coverage.xml
+htmlcov/
+.ruff_cache/

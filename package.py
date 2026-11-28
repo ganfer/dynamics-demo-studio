@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / ".github/skills/dynamics-demo"
@@ -55,11 +55,18 @@ def build(version=None):
     if count != 1:
         raise ValueError("Expected one versioned skill heading")
 
+    def add_bytes(z, name, content):
+        # Fixed ZIP metadata: no checkout mtime, owner or platform-specific permissions.
+        info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.create_system = 3
+        info.external_attr = 0o100644 << 16
+        z.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=9)
+
     def add_skill(z, name, prefix=""):
         if name == "SKILL.md":
-            z.writestr(prefix + name, skill_text)
+            add_bytes(z, prefix + name, skill_text.encode("utf-8"))
         else:
-            z.write(SKILL / name, prefix + name)
+            add_bytes(z, prefix + name, (SKILL / name).read_bytes())
 
     DIST.mkdir(exist_ok=True)
     for name in PACKAGE_FILES:
@@ -69,9 +76,9 @@ def build(version=None):
         for name in PACKAGE_FILES:
             add_skill(z, name)
     with ZipFile(DIST / "dynamics-demo-plugin.zip", "w", ZIP_DEFLATED) as z:
-        z.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+        add_bytes(z, "manifest.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         for name in ("color.png", "outline.png"):
-            z.write(ROOT / "packaging" / name, name)
+            add_bytes(z, name, (ROOT / "packaging" / name).read_bytes())
         for name in PACKAGE_FILES:
             add_skill(z, name, "skills/dynamics-demo/")
 
