@@ -1,6 +1,8 @@
 # Changelog
 
-## [0.8.0] (unpublished candidate at audit) — 2026-11-28 (guided provisioning and cleanup pilot)
+Version entries describe source milestones. Published packages and release dates are listed in [GitHub Releases](https://github.com/ganfer/dynamics-demo-harness/releases).
+
+## [0.8.0] — 2026-11-28 (guided provisioning and cleanup pilot)
 
 - Generated, customer-specific setup manifests for native Marketing Forms, Brand Profiles, Events and CI Data unification.
 - Offline comparison of actual source-to-profile groups against synthetic truth.
