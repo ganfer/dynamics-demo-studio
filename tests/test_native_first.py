@@ -11,6 +11,8 @@ sys.path.insert(0,str(SKILL/"scripts"))
 from build_demo import build
 from native_first import plan, next_operation, rows, CAPABILITIES, seal
 from ci_data_adoption import assess
+from native_first import cleanup_review
+from datetime import datetime, timezone, timedelta
 
 
 class NativeFirstTests(unittest.TestCase):
@@ -152,3 +154,38 @@ class NativeFirstTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.step(s,[r])
         self.request["target"]["identity"]="changed"
         with self.assertRaises(ValueError): self.step(s,[])
+
+    def test_cleanup_inventory_is_reverse_order_and_review_only(self):
+        sealed=seal(plan(self.bundle,self.request))
+        receipts=[]
+        while True:
+            result=self.step(sealed,receipts)
+            if result["status"]!="next":
+                break
+            receipt=self.receipt(result["operation"],len(receipts))
+            receipt["readback"]["etag"]="fictional-version"
+            receipts.append(receipt)
+        now=datetime.now(timezone.utc)
+        observations={key:{"target":self.request["target"],"record_id":rid,
+            "etag":"fictional-version","observed_at":now.isoformat(),"evidence":"fictional review",
+            "ownership_verified":True,"external_dependencies_absent":True,"cascade_safe":True,
+            "lifecycle_reviewed":True,"side_effects_reviewed":True} for key,rid in result["native_ids"].items()}
+        def review(obs, rec=receipts):
+            return cleanup_review(sealed,self.bundle,self.request,sealed["sha256"],rec,obs,now)["plan"]
+        good=review(observations)
+        self.assertEqual(good["status"],"manual_review_required")
+        self.assertFalse(good["write_authorized"])
+        self.assertFalse(good["automatic_delete"])
+        keys=[x["operation_id"] for x in good["manual_review_order"]]
+        self.assertEqual(keys,list(reversed(list(result["native_ids"]))))
+        self.assertTrue(any(k.startswith("journey:") for k in keys))
+        self.assertFalse(any(k.startswith("members:") for k in keys))
+        key=keys[0]
+        for field,value in (("etag","changed"),("cascade_safe",False),
+                            ("observed_at",(now-timedelta(minutes=16)).isoformat())):
+            bad=copy.deepcopy(observations); bad[key][field]=value
+            self.assertEqual(review(bad)["manual_review_order"],[])
+        self.assertEqual(review({})["status"],"blocked")
+        self.assertEqual(review({},receipts[:1])["status"],"blocked")
+        bad=copy.deepcopy(observations); bad[key]["target"]={}
+        with self.assertRaises(ValueError): review(bad)

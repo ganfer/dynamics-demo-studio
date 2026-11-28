@@ -11,7 +11,8 @@ from pathlib import Path
 from demo_session import verify as verify_bundle
 from native_plan import validate_target, require, nonempty
 from validate import validate as validate_data
-from journeys_pilot import seal
+from journeys_pilot import seal, timestamp
+from datetime import datetime, timezone, timedelta
 from render_campaign import validate as validate_campaign
 
 ROUTES = {
@@ -260,14 +261,65 @@ def next_operation(sealed,bundle,request,approved_digest,receipts):
             "native_ids":mapping,"progress":progress(actual["nodes"],done)}
 
 
+def cleanup_review(sealed,bundle,request,approved_digest,receipts,observations,now=None):
+    """Review-only inventory of native-first records in reverse dependency order."""
+    actual=plan(bundle,request)
+    result=next_operation(sealed,bundle,request,approved_digest,receipts)
+    now=now or datetime.now(timezone.utc)
+    ids=result["native_ids"]
+    require(isinstance(observations,dict) and set(observations)<=set(ids),
+            "Observations must refer to verified native records")
+    receipt_map={r["operation_id"]:r for r in receipts}
+    blockers=[]
+    if result["status"] not in ("partial","complete_supported_scope"):
+        blockers.append({"operation_id":None,"reasons":["deployment_not_reconciled"]})
+    nodes=[n for n in reversed(actual["nodes"]) if n["id"] in ids]
+    records=[]
+    for n in nodes:
+        key=n["id"]
+        row={"operation_id":key,"kind":n["kind"],"record_id":ids[key]}
+        records.append(row)
+        o=observations.get(key)
+        if o is None:
+            blockers.append({"operation_id":key,"reasons":["missing_observation"]})
+            continue
+        require(isinstance(o,dict) and set(o)==
+                {"target","record_id","etag","observed_at","evidence","ownership_verified",
+                 "external_dependencies_absent","cascade_safe","lifecycle_reviewed","side_effects_reviewed"},
+                "Exact cleanup observation required")
+        require(o["target"]==actual["target"] and guid(o["record_id"])==ids[key],
+                "Cleanup target or record mismatch")
+        reasons=[]
+        created_etag=receipt_map[key]["readback"].get("etag")
+        if not nonempty(created_etag) or created_etag!=o["etag"]:
+            reasons.append("missing_or_changed_creation_version")
+        if not now-timedelta(minutes=15)<=timestamp(o["observed_at"])<=now or not nonempty(o["evidence"]):
+            reasons.append("stale_or_missing_evidence")
+        for check in ("ownership_verified","external_dependencies_absent","cascade_safe",
+                      "lifecycle_reviewed","side_effects_reviewed"):
+            if o[check] is not True:
+                reasons.append(check)
+        if reasons:
+            blockers.append({"operation_id":key,"reasons":reasons})
+        row["etag"]=o["etag"]
+    return seal({"mode":"native_first_cleanup_review","batch_id":actual["batch_id"],
+                 "target":actual["target"],"creation_plan_sha256":approved_digest,
+                 "status":"blocked" if blockers else "manual_review_required",
+                 "inventory":records,"blockers":blockers,
+                 "manual_review_order":[] if blockers else records,
+                 "observations":observations,"write_authorized":False,
+                 "automatic_delete":False,"requires_separate_approval":True})
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode",choices=("plan","next"))
+    p.add_argument("mode",choices=("plan","next","cleanup-review"))
     p.add_argument("--bundle",required=True,type=Path)
     p.add_argument("--request",required=True,type=Path)
     p.add_argument("--sealed",type=Path)
     p.add_argument("--approved-digest")
     p.add_argument("--receipts",type=Path)
+    p.add_argument("--observations",type=Path)
     p.add_argument("--out",type=Path)
     a=p.parse_args()
     request=read_json(a.request)
@@ -275,7 +327,12 @@ def main():
         result=seal(plan(a.bundle,request))
     else:
         require(a.sealed and a.approved_digest and a.receipts,"Master plan and receipt list required")
-        result=next_operation(read_json(a.sealed),a.bundle,request,a.approved_digest,read_json(a.receipts))
+        if a.mode=="cleanup-review":
+            require(a.observations,"Fresh cleanup observations required")
+            result=cleanup_review(read_json(a.sealed),a.bundle,request,a.approved_digest,
+                                  read_json(a.receipts),read_json(a.observations))
+        else:
+            result=next_operation(read_json(a.sealed),a.bundle,request,a.approved_digest,read_json(a.receipts))
     value=json.dumps(result,ensure_ascii=False,indent=2)+"\n"
     if a.out:
         with a.out.open("x",encoding="utf-8") as f:
