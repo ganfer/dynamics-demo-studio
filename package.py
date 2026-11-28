@@ -32,6 +32,8 @@ PACKAGE_FILES = (
     "references/troubleshooting.md",
     "scripts/build_demo.py",
     "scripts/demo_guide.py",
+    "scripts/demo_extensions.py",
+    "scripts/demo_session.py",
     "scripts/input_checks.py",
     "scripts/generate.py",
     "scripts/native_plan.py",
