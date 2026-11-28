@@ -48,14 +48,41 @@ def validate(c):
                 if not f or f['audience'] not in {j['audience'],'contact-and-lead'} or (entry['name']=='Event Registration Created' and f['type']!='event-registration'): raise ValueError('Unknown or incompatible trigger form')
             elif j['audience']!='contact': raise ValueError('Contact trigger requires contact')
         else: raise ValueError('Invalid entry')
-        if not j['steps']: raise ValueError('Empty journey')
-        for step in j['steps']:
-            if step['type']=='email':
-                if step['messageId'] not in groups['messages']: raise ValueError('Unknown message')
-            elif step['type']=='wait':
-                if type(step['hours']) is not int or not 1<=step['hours']<=8760: raise ValueError('Invalid wait')
-            else: raise ValueError('Unsupported step')
+        validate_steps(j['steps'],groups['messages'])
     return groups
+
+def validate_steps(steps,messages,depth=0,budget=None):
+    if budget is None: budget=[100]
+    if not isinstance(steps,list) or not steps or depth>4: raise ValueError('Invalid journey branch')
+    for step in steps:
+        budget[0]-=1
+        if budget[0]<0: raise ValueError('Too many journey steps')
+        kind=step['type']
+        if kind=='email':
+            if step['messageId'] not in messages: raise ValueError('Unknown message')
+        elif kind=='wait':
+            if type(step['hours']) is not int or not 1<=step['hours']<=8760: raise ValueError('Invalid wait')
+        elif kind=='condition':
+            text(step['label'])
+            validate_steps(step['yes'],messages,depth+1,budget)
+            validate_steps(step['no'],messages,depth+1,budget)
+        elif kind=='ab-test':
+            if step['variantA'] not in messages or step['variantB'] not in messages or step['variantA']==step['variantB']: raise ValueError('Invalid A/B message variants')
+            if type(step['percentA']) is not int or not 1<=step['percentA']<=99: raise ValueError('Invalid A/B split')
+        else: raise ValueError('Unsupported step')
+
+def preview_steps(steps,messages):
+    items=[]
+    for step in steps:
+        kind=step['type']
+        if kind=='email': label=text(messages[step['messageId']]['subject'])
+        elif kind=='wait': label=str(step['hours'])+' h wait'
+        elif kind=='condition':
+            label=text(step['label'])+' (logical condition)<p>Yes</p><ol>'+preview_steps(step['yes'],messages)+'</ol><p>No</p><ol>'+preview_steps(step['no'],messages)+'</ol>'
+        else:
+            label='A/B concept: '+text(messages[step['variantA']]['subject'])+' / '+text(messages[step['variantB']]['subject'])+' ('+str(step['percentA'])+'% / '+str(100-step['percentA'])+'%)'
+        items.append('<li>'+label+'</li>')
+    return ''.join(items)
 
 def form_preview(f, b):
     fields=[]
@@ -94,11 +121,10 @@ def generate(config_path, out):
     write_json(out/'brand-profile.json',b)
     for kind in ('forms','pages','blocks','segments','journeys'):
         write_json(out/(kind+'.json'),{'status':'draft_only','nativeImport':False,'items':c[kind],'tenantBindings':'UNBOUND'})
-    write_json(out/'campaign-manifest.json',{'status':'draft_only','nativeImport':False,'liveOperations':False,'counts':{k:len(v) for k,v in groups.items()},'assets':[p.relative_to(out).as_posix() for p in sorted(out.rglob('*')) if p.is_file()]})
     content='<h1>'+text(c['campaignName'])+'</h1><section class="panel"><h2>Marketing assets</h2><ul>'+''.join(f'<li><a href="{path}">{text(title)}</a></li>' for path,title in links)+'</ul></section>'
     for j in c['journeys']:
         entry=j['entry']; label=entry.get('name',entry.get('segmentId',''))
-        steps=''.join('<li>'+text(groups['messages'][step['messageId']]['subject'] if step['type']=='email' else str(step['hours'])+' h wait')+'</li>' for step in j['steps'])
+        steps=preview_steps(j['steps'],groups['messages'])
         content+=f'<section class="panel"><h2>{text(j["title"])}</h2><p>{text(label)}</p><ol>{steps}</ol></section>'
     (out/'index.html').write_text(page(b,c['campaignName'],content,logo),encoding='utf-8')
     (out/'SETUP.md').write_text('''# CI Journeys setup (manual, draft only)
@@ -117,6 +143,8 @@ Microsoft documentation:
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/real-time-marketing-preference-centers
 - https://learn.microsoft.com/en-us/dynamics365/customer-insights/journeys/journey-start
 ''',encoding='utf-8')
+
+    write_json(out/'campaign-manifest.json',{'status':'draft_only','nativeImport':False,'liveOperations':False,'counts':{k:len(v) for k,v in groups.items()},'assets':[p.relative_to(out).as_posix() for p in sorted(out.rglob('*')) if p.is_file()]})
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(); p.add_argument('--config',required=True); p.add_argument('--out',required=True); a=p.parse_args(); generate(a.config,a.out)

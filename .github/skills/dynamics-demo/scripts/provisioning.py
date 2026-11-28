@@ -86,7 +86,7 @@ def prepare(bundle):
         for event in events:
             assets.append({"kind":"event","id":event["event_id"],"configuration":event,
                            "requires":["reviewed date/time and time zone","native event type","registration settings"],
-                           "status":"guided_only","historical_fixture":True})
+                           "status":"guided_only","historical_fixture":event["event_date"] <= read_json(data/"config.json")["as_of"]})
         write(out / "marketing.json", {"nativeDeployment":False,"mode":"guided_configuration",
                "assets":assets,"target_bindings":"UNBOUND","publish":False,
                "notes":["No Teams webinar creation, registrations, invitations or live forms.",

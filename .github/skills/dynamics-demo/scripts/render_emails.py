@@ -48,7 +48,19 @@ def render(brand, message, logo=None, hero=None):
     title=text(message['headline']); intro=text(message['intro']); cta=text(message['ctaLabel'])
     sections=message['sections']
     if not isinstance(sections,list) or not 1<=len(sections)<=8: raise ValueError('1..8 sections required')
+    layout=message.get('layout')
+    if layout is None:
+        layout=('commerce' if message['type'] in ('cross-selling','abandoned-cart','product-announcement') else
+                'event' if message['type'].startswith('event-') else 'welcome' if message['type']=='welcome' else 'editorial')
+    if layout not in ('editorial','commerce','event','welcome'): raise ValueError('Unsupported email layout')
     blocks=''.join(f'<tr><td style="padding:16px 28px;border-bottom:1px solid #dddddd;"><h2 style="font-size:20px;margin:0 0 8px;">{text(s["heading"])}</h2><p style="margin:0;line-height:1.6;">{text(s["body"])}</p></td></tr>' for s in sections)
+    if layout=='commerce':
+        # Stacked product cards remain usable in narrow/mobile email clients.
+        blocks=''.join(f'<tr><td style="padding:12px 28px;"><table role="presentation" width="100%" cellpadding="18" cellspacing="0"><tr><td bgcolor="{secondary}" style="color:{subink};border-left:4px solid {primary};"><h2 style="margin:0 0 8px;font-size:21px;">{text(s["heading"])}</h2><p style="margin:0;line-height:1.6;">{text(s["body"])}</p></td></tr></table></td></tr>' for s in sections)
+    elif layout=='event':
+        blocks=''.join(f'<tr><td style="padding:16px 28px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="12"><tr><td width="8" bgcolor="{primary}"></td><td><h2 style="font-size:20px;margin:0 0 8px;">{text(s["heading"])}</h2><p style="margin:0;">{text(s["body"])}</p></td></tr></table></td></tr>' for s in sections)
+    elif layout=='welcome':
+        blocks=''.join(f'<tr><td style="padding:18px 28px;"><h2 style="font-size:20px;margin:0 0 8px;color:#202020;">{i}. {text(s["heading"])}</h2><p style="margin:0;line-height:1.6;">{text(s["body"])}</p></td></tr>' for i,s in enumerate(sections,1))
     logo_html=f'<img src="{logo}" alt="{company}" width="160" style="display:block;max-width:100%;height:auto;">' if logo else f'<strong style="font-size:24px;">{company}</strong>'
     hero_html=f'<tr><td><img src="{hero}" alt="{text(message["heroAlt"])}" width="600" style="display:block;width:100%;height:auto;"></td></tr>' if hero else ''
     draft='DEMO-ENTWURF – NICHT SENDEN' if german else 'DEMO DRAFT – DO NOT SEND'
@@ -56,7 +68,7 @@ def render(brand, message, logo=None, hero=None):
     preferences='[Abmeldung / Preference Center verknüpfen]' if german else '[Bind unsubscribe / preference center]'
     return f'''<!DOCTYPE html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{subject}</title></head>
-<body style="margin:0;padding:0;background:{background};font-family:{font};color:#202020;">
+<body data-demo-layout="{layout}" style="margin:0;padding:0;background:{background};font-family:{font};color:#202020;">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{preheader}</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="{background}"><tr><td align="center" style="padding:20px 8px;">
 <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->

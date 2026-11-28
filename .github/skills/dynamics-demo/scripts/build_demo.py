@@ -42,7 +42,7 @@ def build(context, out, data_config=None, campaign_config=None, parent_session=N
         summary={'mode':'offline','synthetic':True,'nativeDeployment':False,'dataValidated':bool(data_config),'dataCounts':counts,'marketingCounts':marketing,'guidedSetup':setup,'extendedData':extended,'session':revision}
         (stage/'bundle-manifest.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
         (stage/'START-HERE.md').write_text('# Start here\n\nOpen demo-guide.md for the presentation flow. Review customer-context.json for evidence and assumptions. All data is synthetic; no native deployment has occurred.\n\n'+('Data: see data/manifest.json and CSV files.\n' if data_config else '')+('Campaign: open campaign/index.html and read campaign/SETUP.md. Forms are disabled previews.\n' if campaign_config else '')+'\nSee native-setup/ for guided native configuration recipes. No native import is implied.\n\nDo not publish or send. Keep this package in approved work storage.\n',encoding='utf-8')
-        (stage/'demo-guide.md').write_text(guide(profile,stage/'data',counts,marketing,language),encoding='utf-8')
+        (stage/'demo-guide.md').write_text(guide(profile,stage/'data',counts,marketing,language)+(('\n## Extended logical data / Erweiterte logische Daten\n\n'+'\n'.join(f'- {k}: {v}' for k,v in extended['counts'].items())+'\n') if extended else ''),encoding='utf-8')
         seal(stage)
         verify(stage)
         zpath=Path(tmp)/'bundle.zip'
