@@ -8,7 +8,7 @@ AI-assisted presales preparation for Dynamics 365 Sales and Customer Insights 鈥
 
 [Get the latest release](https://github.com/ganfer/dynamics-demo-studio/releases) 路 [Quickstart (DE)](docs/QUICKSTART-DE.md) 路 [Build status](https://github.com/ganfer/dynamics-demo-studio/actions) 路 [Report an issue](https://github.com/ganfer/dynamics-demo-studio/issues/new/choose)
 
-**Private pilot 路 Pre-release 路 Sandbox only**
+**Pilot 路 Pre-release 路 Sandbox only**
 
 ![Illustrative dark-mode Copilot mockup showing the demo preparation workflow](docs/assets/copilot-preview-dark.webp)
 
@@ -95,7 +95,7 @@ Keep a verified bundle in approved work storage and ask the skill to create a ne
 
 ## Consultant website
 
-A responsive landing page with downloads, example prompts and a fictional demo preview is prepared for GitHub Pages. The repository remains private; the site is not deployed until public distribution is approved. See [Website setup](docs/WEBSITE.md) and [Public release review](docs/PUBLIC-RELEASE.md).
+A responsive landing page with downloads, example prompts and a fictional demo preview is prepared for GitHub Pages. The site is designed for GitHub Pages on the public repository. See the setup guide for deployment status and prerequisites. See [Website setup](docs/WEBSITE.md) and [Public release review](docs/PUBLIC-RELEASE.md).
 
 ## Documentation
 
@@ -116,7 +116,7 @@ Live Copilot installation, native deployment, cross-tenant behavior and colleagu
 
 See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Privacy draft](docs/PRIVACY.md), [Terms draft](docs/TERMS.md) and [Licensing decision](docs/LICENSING.md). Keep customer outputs, real personal data, environment metadata and credentials in approved work storage, never in this repository.
 
-Approved, accessible privacy and terms URLs are required before broader distribution; the manifest currently points to private repository drafts. This is a private pilot and grants no public license.
+Approved privacy and terms notices are required before broader distribution; the manifest currently points to draft notices. Public repository visibility does not grant a public source-code license.
 
 ---
 

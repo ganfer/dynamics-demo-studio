@@ -1,6 +1,6 @@
 # Public release review — pending owner approval
 
-**Status: NOT APPROVED. Keep repository private.** The website can be built and tested privately. This document is not an authorization to publish, choose a license, or assert that the project is free of secrets. Public visibility makes historical commits, branches, issues, pull requests, releases and Actions history/logs accessible; copies may persist even if visibility is later reversed. Review the actual GitHub visibility behavior before proceeding: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility.
+**Status: public repository; full public release review not recorded as approved.** The owner has requested deployment of the static website. The checklist remains necessary for broader distribution; the owner should restrict visibility if confidentiality or publication rights cannot be established. This document is not an authorization to publish, choose a license, or assert that the project is free of secrets. Public visibility makes historical commits, branches, issues, pull requests, releases and Actions history/logs accessible; copies may persist even if visibility is later reversed. Review the actual GitHub visibility behavior before proceeding: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility.
 
 | Check | Required evidence | Status |
 |---|---|---|

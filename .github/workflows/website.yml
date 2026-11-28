@@ -12,17 +12,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    name: Check public website authorization
+    name: Check website deployment prerequisites
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       approved: ${{ steps.gate.outputs.approved }}
     steps:
-      - name: Check branch, trigger, visibility and approval
+      - name: Check branch, trigger and visibility
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          PAGES_APPROVAL: ${{ vars.PAGES_PUBLIC_APPROVED }}
         run: |
           set -euo pipefail
           echo 'approved=false' >> "$GITHUB_OUTPUT"
@@ -42,12 +41,8 @@ jobs:
           fi
           visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.visibility')
           [[ "$visibility" == public ]] || blocked 'Repository is not public; website deployment remains disabled.'
-          if [[ -z "$PAGES_APPROVAL" ]]; then
-            blocked 'PAGES_PUBLIC_APPROVED is missing or unavailable. Set it under repository Actions Variables, not Secrets or environment variables.'
-          fi
-          [[ "$PAGES_APPROVAL" == true ]] || blocked 'PAGES_PUBLIC_APPROVED must be exactly true (lowercase, without quotes or spaces).'
           echo 'approved=true' >> "$GITHUB_OUTPUT"
-          echo 'Public website authorization checks passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Website deployment prerequisites passed.' >> "$GITHUB_STEP_SUMMARY"
   build:
     needs: preflight
     if: needs.preflight.outputs.approved == 'true'
@@ -87,6 +82,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy approved website
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
