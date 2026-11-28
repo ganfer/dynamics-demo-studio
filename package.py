@@ -34,6 +34,7 @@ PACKAGE_FILES = (
     "scripts/demo_guide.py",
     "scripts/demo_extensions.py",
     "scripts/demo_session.py",
+    "scripts/deployment_journal.py",
     "scripts/input_checks.py",
     "scripts/generate.py",
     "scripts/native_plan.py",
