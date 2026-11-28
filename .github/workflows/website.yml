@@ -11,15 +11,46 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  preflight:
+    name: Check public website authorization
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      approved: ${{ steps.gate.outputs.approved }}
+    steps:
+      - name: Check branch, trigger, visibility and approval
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_APPROVAL: ${{ vars.PAGES_PUBLIC_APPROVED }}
+        run: |
+          set -euo pipefail
+          echo 'approved=false' >> "$GITHUB_OUTPUT"
+          blocked() {
+            echo "::notice::$1"
+            echo "$1" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              exit 1
+            fi
+            exit 0
+          }
+          [[ "$GITHUB_REF" == refs/heads/main ]] || blocked 'Select main for website deployment.'
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            jq -e --arg repo "$GITHUB_REPOSITORY" '.workflow_run.conclusion == "success" and .workflow_run.head_branch == "main" and .workflow_run.head_repository.full_name == $repo and (.workflow_run.event == "push" or .workflow_run.event == "workflow_dispatch")' "$GITHUB_EVENT_PATH" >/dev/null || blocked 'The upstream run is not an eligible successful main Release run.'
+          elif [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            blocked 'Unsupported website trigger.'
+          fi
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.visibility')
+          [[ "$visibility" == public ]] || blocked 'Repository is not public; website deployment remains disabled.'
+          if [[ -z "$PAGES_APPROVAL" ]]; then
+            blocked 'PAGES_PUBLIC_APPROVED is missing or unavailable. Set it under repository Actions Variables, not Secrets or environment variables.'
+          fi
+          [[ "$PAGES_APPROVAL" == true ]] || blocked 'PAGES_PUBLIC_APPROVED must be exactly true (lowercase, without quotes or spaces).'
+          echo 'approved=true' >> "$GITHUB_OUTPUT"
+          echo 'Public website authorization checks passed.' >> "$GITHUB_STEP_SUMMARY"
   build:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      github.event.repository.private == false &&
-      vars.PAGES_PUBLIC_APPROVED == 'true' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
+    needs: preflight
+    if: needs.preflight.outputs.approved == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
