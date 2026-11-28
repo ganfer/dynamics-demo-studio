@@ -103,8 +103,9 @@ def assess(data):
     for scope in scopes:
         results[scope]["native_write_contract_available"] = scope=="sales"
         if scope=="marketing":
-            results[scope]["deployment_limitation"]="Schema 2 marketing writes disabled; separate experimental template draft and manual no-send review require journeys-pilot.md checks"
+            results[scope]["deployment_limitation"]="Schema 2 marketing writes disabled; separate experimental outreach email drafts and template draft pilot require native-emails.md / journeys-pilot.md checks"
             results[scope]["experimental_template_draft_pilot"]=True
+            results[scope]["experimental_outreach_email_drafts"]=True
             results[scope]["automatic_publish_available"]=False
     return {"target_url": target, "checks": report, "scopes": results,
             "offline_available": True, "write_authorized": False}

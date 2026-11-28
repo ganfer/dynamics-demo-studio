@@ -1,6 +1,8 @@
 # Changelog
 
-Latest source milestone: experimental native Journey template draft planning using the documented Microsoft custom API, with separate manual no-delivery activation review; other marketing writes remain guided. Host and tenant acceptance is pending.
+Latest source milestone: automated native email draft orchestration via the official Cowork outreach skill, sealed generated content and actual draft readback required; live acceptance pending.
+
+Previous source milestone: experimental native Journey template draft planning using the documented Microsoft custom API, with separate manual no-delivery activation review; other marketing writes remain guided. Host and tenant acceptance is pending.
 
 Version entries describe source milestones, not every automatic patch build. Published packages and release dates are listed in [GitHub Releases](https://github.com/ganfer/dynamics-demo-studio/releases).
 

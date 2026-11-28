@@ -54,7 +54,7 @@ Host availability, licensing and organization policies apply. Installation and s
 | --- | --- | --- |
 | Customer discovery | Public company and brand research, evidence and assumptions separated | Not applicable |
 | Dynamics 365 Sales | Synthetic core data plus linked leads, activities, quotes, orders and opportunity products | Experimental accounts, contacts and open opportunities |
-| Customer Insights – Journeys | Branded emails, forms, landing pages, content blocks, segments, events and journey blueprints | Experimental native Journey template drafts; guided asset creation and separate manual no-send activation review |
+| Customer Insights – Journeys | Branded emails, forms, landing pages, content blocks, segments, events and journey blueprints | Experimental automatic native email drafts via Cowork outreach; Journey template drafts; other assets guided |
 | Customer Insights – Data | CRM/commerce CSVs, matching recipes, transactions, alternative source variants, illustrative RFM, CLV and loyalty | Guided source and unification setup only |
 | Onboarding | Setup assistant, scoped preflight, troubleshooting and admin handoff | Read-only checks; no administrative changes |
 | Cleanup | Review-only plan and guided manual cleanup of verified, unchanged Sales records | No automatic deletion or rollback |
@@ -81,7 +81,7 @@ Open `START-HERE.md` first and `campaign/index.html` for the marketing previews.
 
 ## Optional native deployment
 
-Native deployment is **experimental, opt-in and sandbox-only**. Cowork must provide the separately connected official Microsoft Dataverse plugin. A separate experimental [Journeys pilot](.github/skills/dynamics-demo/references/journeys-pilot.md) supports exact template-to-draft planning through the documented Microsoft custom API when the actual official connector contract and dedicated template can be verified. Other marketing creation remains guided; the host and tenant integration is not yet tested. The shared skill contains neither credentials nor a native connector implementation.
+Native deployment is **experimental, opt-in and sandbox-only**. Cowork must provide the separately connected official Microsoft Dataverse plugin. A separate experimental [Journeys pilot](.github/skills/dynamics-demo/references/journeys-pilot.md) supports exact template-to-draft planning through the documented Microsoft custom API when the actual official connector contract and dedicated template can be verified. [Automatic native email drafts](.github/skills/dynamics-demo/references/native-emails.md) are orchestrated through Microsoft's official Customer outreach skill, using the approved generated HTML and draft-only scope. No manual import is needed when the compatible host workflow is available. Other marketing creation remains guided; actual host and tenant integration is not yet tested. The shared skill contains neither credentials nor a native connector implementation.
 
 The skill verifies available evidence about the target, identity, permissions and tool capabilities, prepares a specific deployment plan and requests explicit approval. Missing or unverified capabilities fall back to offline files. Forms, brand profiles, events and CI Data provisioning remain guided, not fully automated.
 
