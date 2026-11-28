@@ -50,10 +50,9 @@ def resolve(baseline, tags, releases, sha, requested="", stable=False):
     if stable and selected[0] == 0:
         raise ValueError("0.x releases are always prereleases")
     previous = max(published, key=version_tag) if published else ""
-    inherit_stable = (not requested and previous and version_tag(previous)[0] == selected[0]
-                      and not published[previous]["prerelease"])
+    # Every new stable build requires explicit acceptance; automatic patches stay prerelease.
     return {"version": format_version(selected), "skip": False,
-            "prerelease": not (selected[0] > 0 and (stable or inherit_stable)),
+            "prerelease": not (selected[0] > 0 and stable),
             "previous_tag": previous}
 
 def load_pages(path):

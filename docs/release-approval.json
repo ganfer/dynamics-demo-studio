@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "status": "pending",
+  "version": null,
+  "candidate_commit": null,
+  "approved_by": null,
+  "scope": null,
+  "checks": {}
+}
