@@ -1,0 +1,90 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate release version
+        id: version
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          v = json.loads(Path('packaging/manifest.json').read_text())['version']
+          if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', v):
+              raise SystemExit('Expected MAJOR.MINOR.PATCH in manifest')
+          ref = os.environ['GITHUB_REF']
+          if ref.startswith('refs/tags/') and ref != 'refs/tags/v' + v:
+              raise SystemExit('Tag and plugin manifest version differ')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('version=' + v + '\n')
+          PY
+      - run: python -m unittest discover -s tests
+      - run: python package.py
+      - name: Build example and version release assets
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          cp dist/dynamics-demo-plugin.zip "release-assets/dynamics-demo-plugin-v$VERSION.zip"
+          cp dist/dynamics-demo-skill.zip "release-assets/dynamics-demo-skill-v$VERSION.zip"
+          refs=.github/skills/dynamics-demo/references
+          python .github/skills/dynamics-demo/scripts/build_demo.py --context "$refs/context-example.json" --data-config "$refs/config-example.json" --campaign-config "$refs/campaign-config-example.json" --out "output/demo-studio-example"
+          cp output/demo-studio-example.zip "release-assets/demo-studio-example-v$VERSION.zip"
+          (cd release-assets && sha256sum *.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets
+      - name: Publish tested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          (cd release-assets && sha256sum -c SHA256SUMS.txt)
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          flags=()
+          if [[ "$VERSION" == 0.* ]]; then flags+=(--prerelease); fi
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            flags+=(--verify-tag)
+          else
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+              echo "Tag already exists; run the workflow on that tag instead."
+              exit 1
+            fi
+          fi
+          gh release create "$tag" release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Dynamics Demo Studio $tag" --generate-notes "${flags[@]}" --draft
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false
