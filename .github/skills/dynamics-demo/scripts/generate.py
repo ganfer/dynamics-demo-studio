@@ -2,7 +2,7 @@
 import argparse, csv, datetime as dt, hashlib, json, random, re, uuid
 from pathlib import Path
 from decimal import Decimal, ROUND_HALF_UP
-from input_checks import csv_text
+from input_checks import csv_text, shape
 
 FIELDS = {
  'accounts': 'account_id name industry employee_count',
@@ -22,6 +22,7 @@ def money(value):
     return str(Decimal(str(value)).quantize(Decimal('.01'), rounding=ROUND_HALF_UP))
 
 def run(config, out):
+    shape(config,'data-v2')
     batch = uuid.UUID(str(config['batch_id'])) if 'batch_id' in config else uuid.uuid4()
     config = dict(config, batch_id=str(batch))
     r = random.Random(config['seed']); asof = dt.date.fromisoformat(config['as_of']); history = config['history_days']

@@ -10,6 +10,9 @@ SKILL = ROOT / ".github/skills/dynamics-demo"
 DIST = ROOT / "dist"
 PACKAGE_FILES = (
     "SKILL.md",
+    "schemas/data-v2.schema.json",
+    "schemas/context-v1.schema.json",
+    "schemas/campaign-v2.schema.json",
     "references/administrator-guide.md",
     "references/branding.md",
     "references/campaign-config-example.json",

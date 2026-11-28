@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 from render_emails import generate as emails, text, color, contrast_ink, FONTS
+from input_checks import shape
 
 ID = re.compile(r'[a-z0-9][a-z0-9-]{0,79}')
 KINDS = {'marketing','event-registration','preference-center'}
@@ -21,6 +22,7 @@ def indexed(items):
     return result
 
 def validate(c):
+    shape(c,'campaign-v2')
     brand = c['brand']
     for k in ('primaryColor','secondaryColor','backgroundColor'): color(brand[k])
     if brand['emailFont'] not in FONTS: raise ValueError('Unsupported font')
