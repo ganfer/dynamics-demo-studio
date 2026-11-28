@@ -65,6 +65,8 @@ def assess(data):
             raise ValueError("Observation must be an object")
         status = raw.get("status", "unknown")
         reason = raw.get("reason", "not_verified")
+        if status == "pass" and "reason" in raw:
+            status, reason = "unknown", "not_verified"
         if status not in STATUSES or reason not in REASONS:
             raise ValueError("Invalid observation")
         evidence = raw.get("evidence")
@@ -98,6 +100,10 @@ def assess(data):
         blockers = [k for k in REQUIRED[scope] if report[k]["status"] != "pass"]
         results[scope] = {"status": "blocked" if blockers else "checks_passed",
                           "blockers": blockers}
+    for scope in scopes:
+        results[scope]["native_write_contract_available"] = scope=="sales"
+        if scope=="marketing":
+            results[scope]["deployment_limitation"]="Native marketing writes disabled pending tested tool-specific contracts"
     return {"target_url": target, "checks": report, "scopes": results,
             "offline_available": True, "write_authorized": False}
 

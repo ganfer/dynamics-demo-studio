@@ -132,6 +132,7 @@ def bind(t,payload,attribute,target,target_set,record_id):
 
 def build_plan(directory, meta, environment_id, currency_id=None, include_opportunities=False):
     validate(directory); manifest=load(directory/'manifest.json'); batch=uuid.UUID(manifest['batch_id']); config=load(directory/'config.json')
+    check(manifest.get('version')=='0.2.0','Regenerate legacy dataset for batch-safe import')
     plan={'version':'0.4.0','url':origin(meta['url']),'organization_id':guid(meta['organization_id']),'environment_id':guid(environment_id),'batch_id':str(batch),'operations':[],'skipped':{},'warnings':['External automations may run on create. Review and isolate the sandbox before approval.','No updates, deletes, publication or consent creation.']}
     def read(name):
         with (directory/(name+'.csv')).open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
@@ -180,7 +181,20 @@ def apply(dv, plan, expected_digest, log):
             target=f"{op['entity_set']}({op['id']})"; record({'event':'intent','table':op['table'],'id':op['id']})
             # If-None-Match prevents update of existing rows. No action endpoints.
             dv.request(target,'PATCH',op['payload'],{'If-None-Match':'*'})
-            record({'event':'created','table':op['table'],'id':op['id']})
+            record({'event':'created_unverified','table':op['table'],'id':op['id']})
+            actual=dv.request(target)
+            check(isinstance(actual,dict) and guid(actual[op['primary_id']])==op['id'] and bool(actual.get('@odata.etag')), 'Record readback unavailable or mismatched')
+            for key,value in op['payload'].items():
+                if key.endswith('@odata.bind'):
+                    # Resolve the lookup from the original navigation metadata rather than guessing.
+                    nav=key.removesuffix('@odata.bind')
+                    candidates=[a for a in ('parentcustomerid','parentaccountid','parentcontactid','transactioncurrencyid') if nav==a or nav.startswith(a+'_')]
+                    check(len(candidates)==1 and guid(actual.get('_'+candidates[0]+'_value'))==guid(value.split('(')[-1].rstrip(')')), 'Lookup readback mismatch')
+                elif isinstance(value,(str,int,float,bool)) and key!='estimatedclosedate':
+                    check(actual.get(key)==value,'Scalar readback mismatch: '+key)
+                elif key=='estimatedclosedate':
+                    check(str(actual.get(key,'')).startswith(value[:10]),'Close date readback mismatch')
+            record({'event':'created_verified','table':op['table'],'id':op['id'],'etag':actual['@odata.etag']})
         record({'event':'complete'})
 
 def main():

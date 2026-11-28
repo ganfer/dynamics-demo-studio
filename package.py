@@ -10,6 +10,9 @@ SKILL = ROOT / ".github/skills/dynamics-demo"
 DIST = ROOT / "dist"
 PACKAGE_FILES = (
     "SKILL.md",
+    "schemas/data-v2.schema.json",
+    "schemas/context-v1.schema.json",
+    "schemas/campaign-v2.schema.json",
     "references/administrator-guide.md",
     "references/branding.md",
     "references/campaign-config-example.json",
@@ -17,6 +20,7 @@ PACKAGE_FILES = (
     "references/config-example.json",
     "references/context-example.json",
     "references/discovery.md",
+    "references/demo-session.md",
     "references/email-config-example.json",
     "references/environment.md",
     "references/native-deployment.md",
@@ -32,6 +36,9 @@ PACKAGE_FILES = (
     "references/troubleshooting.md",
     "scripts/build_demo.py",
     "scripts/demo_guide.py",
+    "scripts/demo_extensions.py",
+    "scripts/demo_session.py",
+    "scripts/deployment_journal.py",
     "scripts/input_checks.py",
     "scripts/generate.py",
     "scripts/native_plan.py",

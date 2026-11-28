@@ -3,6 +3,8 @@
 set -euo pipefail
 python -m pip install --disable-pip-version-check --only-binary=:all: -r requirements-dev.txt
 python -m ruff check package.py tools tests .github/skills/dynamics-demo/scripts
+curl --fail --silent --show-error --location --retry 3 -o "$RUNNER_TEMP/m365-schema.json" https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json
+python tools/validate_manifest.py "$RUNNER_TEMP/m365-schema.json"
 mkdir -p "$RUNNER_TEMP/qa-bin"
 (
   cd "$RUNNER_TEMP/qa-bin"

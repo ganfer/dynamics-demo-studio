@@ -36,3 +36,6 @@ Keine echten personenbezogenen Daten, kein Versand und keine Veröffentlichung. 
 Weitere Details: [Troubleshooting](../.github/skills/dynamics-demo/references/troubleshooting.md), [Native Deployment](../.github/skills/dynamics-demo/references/native-deployment.md), [Provisioning](../.github/skills/dynamics-demo/references/provisioning.md).
 
 Die erzeugten Demo-Leitfäden enthalten kundenspezifische Szenarien und berechnete synthetische Kennzahlen. Die automatische Prüfung bewertet Datenkonsistenz und Paketstruktur, nicht die tatsächliche Website-Recherche oder Darstellung in Outlook. Für die interne Freigabe siehe [1.0-Abnahme](RELEASE-READINESS.md).
+
+## Demo weiterverwenden
+Öffne ein früheres, unverändertes Demo-Paket in der freigegebenen Arbeitsablage und bitte den Skill um eine neue Revision, etwa „Ergänze eine Webinar-Kampagne und 200 Kontakte“. Der Skill prüft das Dateiinventar und erzeugt eine neue Batch-ID; vorhandene Dynamics-Datensätze werden nicht verändert. Unter extended-data/ findest du ergänzende logische Sales-, Marketing- und CI-Data-Tabellen. Native Marketing-Schreiboperationen bleiben bis zur Prüfung der tatsächlichen Werkzeugverträge deaktiviert. Sales bleibt experimentell. Ein neues Cowork-Paket bei Bedarf erneut teilen und die Installation beim Kollegen prüfen.

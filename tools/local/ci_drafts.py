@@ -32,26 +32,7 @@ def extract_id(header, data, entity_set, primary):
 
 
 def apply(dv, plan, sha, log):
-    check(digest(plan)==sha,'Plan changed; obtain new approval')
-    check(dv.identity()==plan['organization_id'] and dv.org_url==plan['url'],'Organization mismatch')
-    with Path(log).open('x',encoding='utf-8') as f:
-        def record(data):
-            f.write(json.dumps(data)+'\n'); f.flush(); os.fsync(f.fileno())
-        record({'event':'start','organization_id':plan['organization_id'],'sha256':sha})
-        for s in plan['segments']:
-            name=s['entity']['msdynmkt_displayname']; record({'event':'intent','type':'segment_definition','name':name})
-            data, header=dv.request('msdynmkt_segmentdefinitions','POST',s['definition'],capture_entity_id=True)
-            sid=extract_id(header,data,'msdynmkt_segmentdefinitions','msdynmkt_segmentdefinitionid'); record({'event':'created','type':'segment_definition','id':sid})
-            payload=dict(s['entity'],msdynmkt_sourcesegmentuid=sid); record({'event':'intent','type':'segment','name':name})
-            data, header=dv.request('msdynmkt_segments','POST',payload,capture_entity_id=True)
-            eid=extract_id(header,data,'msdynmkt_segments','msdynmkt_segmentid'); record({'event':'created','type':'segment','id':eid})
-        for j in plan['journeys']:
-            record({'event':'intent','type':'journey','name':j['msdynmkt_journeyname']})
-            result=dv.request('msdynmkt_CreateJourneyFromTemplate','POST',j)
-            jid=guid(result['msdynmkt_journeyid']); valid=result.get('msdynmkt_isvalid') is True
-            record({'event':'created','type':'journey','id':jid,'validation_passed':valid})
-            check(valid,'Journey draft created but native validation failed; review errors in tenant, do not retry')
-        record({'event':'complete'})
+    raise ValueError("Native marketing writes disabled until tool-specific draft and readback contracts are accepted")
 
 
 def main():
@@ -62,7 +43,6 @@ def main():
         else: s.add_argument('--approve-sha256',required=True); s.add_argument('--log',required=True); s.add_argument('--confirm-isolated-sandbox',action='store_true',required=True)
     a=p.parse_args(); plan=build_plan(load(a.config)); sha=digest(plan)
     if a.command=='plan': dump(a.out,plan); print(sha); return
-    check(sha==a.approve_sha256,'Plan changed; obtain new approval')
-    dv=Dataverse(plan['url'],os.environ.get('DATAVERSE_ACCESS_TOKEN')); sandbox(Client('https://api.powerplatform.com',os.environ.get('POWER_PLATFORM_ACCESS_TOKEN')),dv,plan['environment_id']); apply(dv,plan,sha,a.log)
+    raise SystemExit('Native marketing apply is disabled; use the reviewed plan for guided offline preparation.')
 
 if __name__=='__main__': main()

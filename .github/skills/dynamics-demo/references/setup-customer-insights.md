@@ -1,5 +1,5 @@
 # Connect Dynamics 365 Customer Insights (Cowork)
-Needed only for requested native marketing capabilities, not offline campaigns or Sales-only deployment.
+Connection checks are optional for marketing setup and future native pilots; native marketing writes are disabled in the current release. Offline campaigns and Sales-only deployment do not need this plugin.
 
 1. In Microsoft 365 Copilot open Cowork > Customize > Plugins. Enable Dynamics 365 Customer Insights; use Show more if hidden. If not available, ask IT to verify availability and policy.
 2. Open the plugin details and settings icon. Choose the same exact environment as the verified Dataverse connection. Verify both connectors independently using trusted host evidence; a display name is insufficient.

@@ -17,6 +17,9 @@ on:
       - '.github/workflows/release.yml'
       - 'tools/release_version.py'
       - 'tools/release_assets.py'
+      - 'tools/stable_gate.py'
+      - 'docs/release-approval.json'
+      - 'tests/test_stable_gate.py'
       - 'tools/quality.sh'
       - 'requirements-dev.txt'
       - 'ruff.toml'
@@ -70,6 +73,11 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
           baseline=$(python -c 'import json; print(json.load(open("packaging/manifest.json"))["version"])')
           python tools/release_version.py --tags "$RUNNER_TEMP/tags.json" --releases "$RUNNER_TEMP/releases.json" --baseline "$baseline" --sha "$GITHUB_SHA" --requested "$REQUESTED" --stable "$STABLE"
+      - name: Stable release acceptance
+        if: steps.version.outputs.skip != 'true' && steps.version.outputs.prerelease == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python tools/stable_gate.py --version "$VERSION"
       - if: steps.version.outputs.skip != 'true'
         name: Build versioned plugin and skill
         env:

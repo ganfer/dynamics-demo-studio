@@ -28,3 +28,5 @@ https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/mcp-server-
 https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/connect-power-query
 https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/data-unification
 https://learn.microsoft.com/en-us/dynamics365/customer-insights/data/manage-environments
+
+For future events use actual generated upcoming dates; review time zone. For richer unification demos use the alternate source_variants and variant_truth files in extended-data as a separate fixture, per references/demo-session.md. Never combine the alternative fixture with default sources. RFM, CLV, loyalty and simulated interactions are logical demo tables and are not configured native measures.

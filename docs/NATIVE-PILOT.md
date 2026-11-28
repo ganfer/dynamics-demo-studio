@@ -40,3 +40,6 @@ Use two separately authorized, independently verified isolated Sandboxes in diff
 | Switch A to B and back | Not tested | Not tested | Old mapping/approval cannot be reused; no cross-tenant writes |
 
 No v1.0 readiness declaration until live results are documented and user acceptance of the remaining manual provisioning/cleanup steps is obtained. Fully automatic provisioning requires supported write operations and actual integration tests.
+
+## Current hardening scope
+Native marketing writes are blocked by schema 2 and the local CI adapter. Treat old marketing-write cases as blocked pending verified contracts; guided UI cases still apply. Rebuild old plans; native Sales must use exact batch CSV email, verified connection, actual create_record table/field keys and actual opt-outs. Test rejection of wrong arguments and tool, mismatched batch and connection, unknown receipt and changed bundle. Test upgrade/re-share in actual hosts. No live result is claimed here.

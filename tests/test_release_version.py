@@ -44,6 +44,6 @@ class ReleaseVersionTests(unittest.TestCase):
     def test_pilot_and_stable(self):
         self.assertTrue(resolve("0.8.0",[],[],"new","1.0.0")["prerelease"])
         self.assertFalse(resolve("0.8.0",[],[],"new","1.0.0",True)["prerelease"])
-        self.assertFalse(resolve("0.8.0",[tag("1.0.0")],[release("1.0.0",prerelease=False)],"new")["prerelease"])
+        self.assertTrue(resolve("0.8.0",[tag("1.0.0")],[release("1.0.0",prerelease=False)],"new")["prerelease"])
         with self.assertRaises(ValueError):
             resolve("0.8.0",[],[],"new","0.9.0",True)

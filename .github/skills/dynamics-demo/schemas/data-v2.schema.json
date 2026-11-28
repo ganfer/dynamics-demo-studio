@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dynamics Demo data config v2",
+  "type": "object",
+  "required": [
+    "seed",
+    "as_of",
+    "history_days",
+    "locale",
+    "currency",
+    "business_model",
+    "counts",
+    "products",
+    "roles",
+    "event_titles",
+    "duplicate_rate"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "history_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3650
+    },
+    "locale": {
+      "enum": [
+        "de-DE",
+        "en-US"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "business_model": {
+      "enum": [
+        "B2B",
+        "B2C",
+        "mixed"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accounts",
+        "contacts",
+        "opportunities",
+        "events",
+        "registrations",
+        "transactions"
+      ],
+      "properties": {
+        "accounts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "contacts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "opportunities": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "registrations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "transactions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "price"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1000000000
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "event_titles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "duplicate_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "future_events": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "batch_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "industry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  }
+}

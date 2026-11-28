@@ -23,16 +23,14 @@ After reviewing the exact plan, verify the isolation of the sandbox and use the 
 ```bash
 python "$S/dataverse.py" apply --url "$URL" --environment-id "$ENV_ID" --dataset output/demo --approve-sha256 "$REVIEWED_SHA" --confirm-isolated-sandbox --log output/import-journal.jsonl
 ```
-Each conditional PATCH sends `If-None-Match: *` to block updates; a conflict stops the run. Writes are sequential, at most 2,000. Retries only for explicit HTTP 429 and bounded Retry-After. No retry after uncertain writes. The journal records intent and confirmed creates and may contain partial results. Do not simply retry with a new journal; reconcile IDs and the state of the sandbox first. Automatic rollback is not implemented; deleting these rows can cascade into other data. A journal is not proof that a pending intent succeeded.
+Each conditional PATCH sends `If-None-Match: *` to block updates; a conflict stops the run. Writes are sequential, at most 2,000. Retries only for explicit HTTP 429 and bounded Retry-After. No retry after uncertain writes. The journal records intent, created_unverified, and created_verified only after exact record readback and ETag checks. It may contain partial results; a failed readback stops the batch. Legacy dataset schema 0.1.0 is rejected for local import; regenerate with a fresh batch. Do not simply retry with a new journal; reconcile IDs and the state of the sandbox first. Automatic rollback is not implemented; deleting these rows can cascade into other data. A journal is not proof that a pending intent succeeded.
 
-## Native CI Journeys drafts
-The campaign kit's JSON blueprints are not native import files. `ci_drafts.py` is a separate experimental adapter for documented draft APIs. Copy `tools/local/ci-native-config-example.json` to the ignored local output directory, replace all example IDs, and replace the example query with one validated in the target segment designer and explicitly scoped to the synthetic audience. Remove unused segments/journeys. Never reuse the illustrative query without scoping; it is not guaranteed to match only demo data. Existing journey template IDs must be verified by the operator in the actual tenant; inspect all assets, audience, triggers and sender settings. No automated template creation, query translation, binding of generated emails, or publication. Plan generation is offline; it is not a native semantic validation.
+## Native CI Journeys planning only
+Native marketing writes are deliberately disabled in both hosted and local paths until the exact draft-only contracts and readback have been verified in a real sandbox. The former apply command now rejects execution. You can generate an offline logical plan for review:
 ```bash
 python "$S/ci_drafts.py" plan --config output/ci-native.json --out output/ci-plan.json
-# after explicit human review of the exact plan and sandbox isolation:
-python "$S/ci_drafts.py" apply --config output/ci-native.json --approve-sha256 "$REVIEWED_CI_SHA" --confirm-isolated-sandbox --log output/ci-journal.jsonl
 ```
-The adapter creates draft segment definitions, then inactive segment records linking the returned definition GUID. Journey creation calls `msdynmkt_CreateJourneyFromTemplate` with `Draft` explicitly set; it reports the returned native validation flag and stops if invalid. There are no publish or send paths. Native POST is non-idempotent; never retry uncertain/partial creates. A journey template may contain existing references: inspect in tenant before use. Even validated drafts must not be published by the harness.
+The example query is illustrative and is not scoped to a demo batch. Do not use it to create native segments or journeys. Use supported guided setup instead.
 
 ## Sources
 - https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query-metadata-web-api
