@@ -47,3 +47,6 @@ The plugin manifest uses a stable app ID. Its privacy and terms links point to d
 
 ## Releases
 The version in `packaging/manifest.json` is canonical. See [release process](docs/RELEASING.md) and [changelog](CHANGELOG.md). Until the first GitHub Release is published, the previously committed v0.5.0 packages remain accessible [in this historical commit](https://github.com/ganfer/dynamics-demo-harness/tree/edcd7d04b09b99e0e28077149be0ac8509b4f7b7/releases/v0.5.0).
+
+## Project governance
+See [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Repository settings](docs/REPOSITORY-SETUP.md) and [Licensing decision](docs/LICENSING.md). The repository is private and no public license has been granted.
