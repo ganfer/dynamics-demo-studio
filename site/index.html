@@ -52,8 +52,19 @@
     <div class="cards three">
       <article class="feature download"><span class="step-label">01 / PERSONAL SKILL</span><h3>Microsoft 365 Copilot Chat</h3><p>Upload the skill in the skill-management UI where available.</p><a class="button primary" href="@@SKILL_URL@@">@@SKILL_LABEL@@</a><small>Skill ZIP</small></article>
       <article class="feature download"><span class="step-label">02 / SHAREABLE PLUGIN</span><h3>Copilot Cowork</h3><p>Open Plugins → Add → Upload. Share with authorized colleagues if permitted.</p><a class="button primary" href="@@PLUGIN_URL@@">@@PLUGIN_LABEL@@</a><small>Plugin ZIP</small></article>
-      <article class="feature download"><span class="step-label">03 / DEVELOPER WORKFLOW</span><h3>GitHub Copilot</h3><p>Use the repository skill in a supported coding-agent environment.</p><a class="button secondary" href="https://github.com/ganfer/dynamics-demo-studio/tree/main/.github/skills/dynamics-demo">View repository skill ↗</a><small>Repository access required</small></article>
+      <article class="feature download" id="github-copilot-download"><span class="step-label">03 / AGENT SKILL</span><h3>GitHub Copilot</h3><p>Download the skill and add it to your project or personal skills directory in a supported host.</p><a class="button primary" href="@@SKILL_URL@@">@@SKILL_LABEL@@</a><small>Skill ZIP · <a href="#github-copilot-setup">Installation guide ↓</a></small></article>
     </div>
+    <details class="setup-details" id="github-copilot-setup" open>
+      <summary>Install in GitHub Copilot</summary>
+      <p>Use the same versioned Skill ZIP as Copilot Chat. Do not upload the Cowork plugin or the repository source archive.</p>
+      <ol>
+        <li>Download and extract the Skill ZIP into a folder named <code>dynamics-demo</code>. Keep <code>SKILL.md</code>, <code>scripts/</code>, <code>schemas/</code> and <code>references/</code> together.</li>
+        <li>For a project skill, place that folder inside <code>.github/skills/</code> in your project. The resulting path must be <code>.github/skills/dynamics-demo/SKILL.md</code>. Commit the files to the target repository when using the cloud agent.</li>
+        <li>For a personal skill on your computer, use <code>~/.copilot/skills/dynamics-demo/</code> if supported by your Copilot host. Personal local files are not automatically available to the cloud agent.</li>
+        <li>Start a new agent session and ask Copilot to use Dynamics Demo Studio to prepare a demo for a public customer website. Verify skill discovery and review the generated outputs.</li>
+      </ol>
+      <p>No command-line installation is required for the manual extraction method. Host policy, skill discovery and code execution availability still apply. <a href="https://github.com/ganfer/dynamics-demo-studio/blob/main/docs/GITHUB-COPILOT.md">Full setup guide ↗</a> · <a href="https://github.com/ganfer/dynamics-demo-studio/tree/main/.github/skills/dynamics-demo">View source ↗</a></p>
+    </details>
     <div class="steps"><div><span>1</span><p><strong>Add the package.</strong> Use your approved work account and supported host.</p></div><div><span>2</span><p><strong>Enter a website.</strong> Describe the scenario or use a prompt below.</p></div><div><span>3</span><p><strong>Open the result.</strong> Review START-HERE.md and the generated demo guide.</p></div></div>
     <p class="note">Installation, sharing and live tenant behavior still require practical acceptance testing. Host features, licensing and IT policy apply. Offline preparation does not need a Dynamics connection. <a href="https://github.com/ganfer/dynamics-demo-studio/blob/main/docs/QUICKSTART-DE.md">German quickstart ↗</a></p>
   </section>

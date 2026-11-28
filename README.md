@@ -42,7 +42,7 @@ Replace the example URL with the customer website. No Dataverse connection is ne
 | --- | --- | --- |
 | Microsoft 365 Copilot Chat | `dynamics-demo-skill-vX.Y.Z.zip` | Personal skill; upload through the skill management UI where supported |
 | Copilot Cowork | `dynamics-demo-plugin-vX.Y.Z.zip` | Shareable plugin; Plugins → Add → Upload; offline preparation and optional native orchestration |
-| GitHub Copilot | Repository skill | Developer and technical preparation; no native writes via local adapters in cloud agents |
+| GitHub Copilot | `dynamics-demo-skill-vX.Y.Z.zip` | Extract to project or supported personal skill directory; [setup guide](docs/GITHUB-COPILOT.md); no native writes via local adapters in cloud agents |
 
 Host availability, licensing and organization policies apply. Installation and sharing in the live Copilot hosts still require acceptance testing.
 

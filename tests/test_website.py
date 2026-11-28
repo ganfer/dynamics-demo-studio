@@ -53,6 +53,13 @@ class WebsiteTests(unittest.TestCase):
             build(p,[release("v0.8.10")])
             content=(p/"index.html").read_text(encoding="utf-8")
             self.assertNotIn("@@",content)
+            skill_url=REPO+"/releases/download/v0.8.10/dynamics-demo-skill-v0.8.10.zip"
+            # Both platform cards use the same actual skill archive.
+            self.assertEqual(content.count('href="'+skill_url+'"'),2)
+            self.assertIn('id="github-copilot-download"',content)
+            self.assertIn('href="#github-copilot-setup"',content)
+            self.assertIn(".github/skills/dynamics-demo/SKILL.md",content)
+            self.assertIn("~/.copilot/skills/dynamics-demo/",content)
             self.assertIn("AI-generated concept illustration",content)
             parser=Page(); parser.feed(content)
             self.assertEqual(len(parser.ids),len(set(parser.ids)))
