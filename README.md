@@ -50,3 +50,6 @@ The version in `packaging/manifest.json` is canonical. See [release process](doc
 
 ## Project governance
 See [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Repository settings](docs/REPOSITORY-SETUP.md) and [Licensing decision](docs/LICENSING.md). The repository is private and no public license has been granted.
+
+## Self-service setup (0.7)
+Ask the skill to check or troubleshoot the target sandbox. It guides users through official plugin setup, read-only observations, scoped readiness checks, connection changes, and administrator escalation. See [troubleshooting](.github/skills/dynamics-demo/references/troubleshooting.md). The classifier consumes host-supplied observations; it does not discover plugins, authenticate, or grant access itself. An unknown or blocked check prevents the corresponding native scope; offline generation remains available. Live Cowork onboarding remains unverified.
