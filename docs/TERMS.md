@@ -6,4 +6,6 @@ Dynamics Demo Studio is intended for authorized synthetic demos and presales pre
 
 For professional deployment, obtain any applicable organizational and IT approvals, respect customer confidentiality and verify host/platform terms, tenant permissions and data handling. The MIT license does not grant access to Microsoft services or customer assets.
 
-Internal deployment review (draft): confirm authorized users and purpose, brand/asset permissions, ownership and sharing rights, supported functions and manual steps, support responsibility and reporting process. Verify output independently. Organization-wide deployment approval and the full public release review remain separate from source-code licensing.
+Before organization-wide deployment (review pending): confirm authorized users and purpose, brand/asset permissions, ownership and sharing rights, supported functions and manual steps, support responsibility and reporting process. Verify output independently. Organization-wide deployment approval and the full public release review remain separate from source-code licensing.
+
+For non-sensitive questions, use the [project issue tracker](https://github.com/ganfer/dynamics-demo-studio/issues); report vulnerabilities through the [security policy](../SECURITY.md). Do not disclose customer data or credentials. No service-level agreement or managed support is offered by this pilot documentation. Review [privacy information](PRIVACY.md) before use.
