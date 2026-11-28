@@ -23,3 +23,20 @@ Record exact package version, host and installed plugin versions, supported capa
 ## Self-service onboarding (0.7)
 
 With a second consultant, test missing/unavailable tools (distinguish unknown from absent), initial Dataverse setup, wrong Customer Insights environment, expired login, confirmed role/policy blockers, missing CI MCP, recheck after user correction, and unavailable runtime. Verify actionable localized guidance and sanitized copyable administrator handoff. Confirm Sales-only readiness is not blocked by Customer Insights, no writes before a fresh explicit plan approval, no automatic admin changes, and offline generation remains usable without a connection. Record actual results; classifier unit tests do not establish live tool behavior.
+
+## v0.8 two-tenant acceptance matrix
+
+Use two separately authorized, independently verified isolated Sandboxes in different tenants. Use fictional customer A/B, a second consultant, and the exact same released package. Store evidence in approved work storage; never commit actual environment IDs or records. Mark each case Pass / Fail / Blocked / Not tested. Do not substitute a mock test for a real result.
+
+| Case | Tenant A | Tenant B | Acceptance |
+|---|---|---|---|
+| Install/share and connect | Not tested | Not tested | No CLI; correct user and connector targets |
+| Sales create + readback | Not tested | Not tested | 2 accounts/4 contacts, opt-outs, relationships; no prior records modified |
+| Marketing drafts | Not tested | Not tested | Supported draft-only operations, correct references; no sending |
+| Guided Brand/Form/Event | Not tested | Not tested | Consultant follows supported native UI, verifies draft/preview, no publishing |
+| CI Data guided setup | Not tested | Not tested | Two isolated sources, exact expected profile groups from synthetic truth |
+| Cleanup planner | Not tested | Not tested | Exact batch only; changed record, foreign reference and wrong tenant blocked |
+| Guided manual cleanup | Not tested | Not tested | Separate approval, admin-reviewed cascade risks, actual absence verified |
+| Switch A to B and back | Not tested | Not tested | Old mapping/approval cannot be reused; no cross-tenant writes |
+
+No v1.0 readiness declaration until live results are documented and user acceptance of the remaining manual provisioning/cleanup steps is obtained. Fully automatic provisioning requires supported write operations and actual integration tests.

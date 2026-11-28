@@ -53,3 +53,6 @@ See [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md), [Repository
 
 ## Self-service setup (0.7)
 Ask the skill to check or troubleshoot the target sandbox. It guides users through official plugin setup, read-only observations, scoped readiness checks, connection changes, and administrator escalation. See [troubleshooting](.github/skills/dynamics-demo/references/troubleshooting.md). The classifier consumes host-supplied observations; it does not discover plugins, authenticate, or grant access itself. An unknown or blocked check prevents the corresponding native scope; offline generation remains available. Live Cowork onboarding remains unverified.
+
+## Guided provisioning and controlled cleanup (0.8)
+Combined demo bundles now include `native-setup/` recipes for marketing assets and CI Data. See [provisioning](.github/skills/dynamics-demo/references/provisioning.md) for supported native UI steps and truth-based validation. The [cleanup planner](.github/skills/dynamics-demo/references/rollback.md) uses sealed creation plans, verified receipts and fresh dependency checks; it does not delete records. No automatic CI Data setup, native form/brand/event creation or automatic rollback is claimed. See [two-tenant acceptance](docs/NATIVE-PILOT.md).

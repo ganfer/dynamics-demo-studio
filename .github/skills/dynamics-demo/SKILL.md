@@ -2,7 +2,7 @@
 name: dynamics-demo
 description: Create customer-specific Dynamics 365 demos from a public company website. Research company and brand, generate synthetic Sales and Customer Insights Data datasets and branded Customer Insights Journeys campaigns, newsletters, events, forms and demo guides. Use for presales, Kundenwebsite, Demodaten, demo preparation, customer data unification, marketing assets and approved sandbox deployment, plugin setup and connection troubleshooting.
 ---
-# Dynamics Demo Studio — 0.7.0
+# Dynamics Demo Studio — 0.8.0
 Respond in the user's language, use plain business language and never require colleagues to use GitHub, Python or the CLI. Read `references/onboarding.md` first.
 
 ## One conversational entry point
@@ -17,6 +17,9 @@ For setup questions, connection errors, environment checks or native deployment,
 
 ## Optional native deployment — separate environment for every demo
 If explicitly requested to create records in Dynamics, first run the guided preflight, then read references/environment.md and references/native-deployment.md. Use the official Microsoft Dataverse and Dynamics 365 Customer Insights plugins in Cowork, not local network scripts. Discover actual capabilities and schemas; fail closed when independent sandbox verification, exact connection identity or draft-only creation is missing. Generate and validate the offline bundle, prepare exact supported operations, seal with scripts/native_plan.py, obtain explicit plan approval, verify the approved digest/target and then execute approved host tools in dependency order. Check every host approval card, record results and read back created records. The offline script only checks structure and integrity; it is not a permission or platform safety boundary. No automatic retries on ambiguous writes, no activation, deletion, sending, schema changes or actual consent. Never claim an unsupported write succeeded. If tools are missing or incompatible, provide the validated file bundle and precise setup steps. No colleague-operated CLI required in a compatible host.
+
+## Guided native asset setup and cleanup
+For Marketing Forms, Brand Profiles, Events and CI Data, read references/provisioning.md and the generated native-setup manifests. Guide the consultant through supported native UI steps; do not claim these recipes are native imports. Validate CI Data matching using the synthetic truth file and actual authorized readback. For explicit cleanup requests, read references/rollback.md and use scripts/rollback_plan.py with the original sealed plan, creation receipts and fresh verified observations. It produces a review-only plan, never a deletion. Block the entire batch if any record or dependency is unsafe. No automatic deletion or reset. Provide guided manual cleanup only after separate explicit approval and required checks.
 
 ## Safety
 Only fictional personal data, reserved `.invalid` emails, no real phone numbers, no actual consent. No publishing, sending, activation, deletion or schema modification. Use approved brand images only, avoid hotlinking and unverified claims. HTML forms and pages are disabled previews; segments and journeys are blueprints unless separately created and verified through an approved native draft operation. Keep every customer context, output and environment profile in approved work storage, never in a personal GitHub repository. A sandbox may trigger existing flows or plugins: isolate before any native write. Distinguish generated, validated, planned and deployed; never imply an unsupported operation succeeded.

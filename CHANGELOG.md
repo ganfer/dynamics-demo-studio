@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0] — 2026-11-28 (guided provisioning and cleanup pilot)
+
+- Generated, customer-specific setup manifests for native Marketing Forms, Brand Profiles, Events and CI Data unification.
+- Offline comparison of actual source-to-profile groups against synthetic truth.
+- Review-only rollback planning for verified unchanged Sales rows, reverse dependency order, strict target/receipt checks and separate approval.
+- Supported UI guidance rather than undocumented native APIs; automatic CI Data provisioning, marketing asset writes and deletion are not implemented. Live cross-tenant acceptance remains outstanding.
+
 ## [0.7.0] — 2026-11-28 (self-service onboarding pilot)
 
 - Guided Dataverse and Customer Insights setup, scoped read-only preflight and troubleshooting instructions.

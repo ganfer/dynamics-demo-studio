@@ -16,7 +16,7 @@ class PackagingTests(unittest.TestCase):
                 raw=z.read(name); self.assertEqual(raw[:8],b'\x89PNG\r\n\x1a\n'); self.assertEqual(int.from_bytes(raw[16:20],'big'),size); self.assertEqual(int.from_bytes(raw[20:24],'big'),size)
             self.assertFalse(any(x.endswith(('/dataverse.py','/ci_drafts.py')) for x in z.namelist()))
         with ZipFile(ROOT/'dist/dynamics-demo-skill.zip') as z:
-            self.assertIsNone(z.testzip()); self.assertIn('SKILL.md',z.namelist()); self.assertIn('scripts/build_demo.py',z.namelist()); self.assertNotIn('scripts/dataverse.py',z.namelist()); self.assertIn('scripts/native_plan.py',z.namelist()); self.assertIn('references/native-deployment.md',z.namelist()); self.assertIn('scripts/preflight.py',z.namelist())
+            self.assertIsNone(z.testzip()); self.assertIn('SKILL.md',z.namelist()); self.assertIn('scripts/build_demo.py',z.namelist()); self.assertNotIn('scripts/dataverse.py',z.namelist()); self.assertIn('scripts/native_plan.py',z.namelist()); self.assertIn('references/native-deployment.md',z.namelist()); self.assertIn('scripts/preflight.py',z.namelist()); self.assertIn('scripts/provisioning.py',z.namelist()); self.assertIn('scripts/rollback_plan.py',z.namelist()); self.assertIn('references/provisioning.md',z.namelist()); self.assertIn('references/rollback.md',z.namelist())
             for name in ('troubleshooting.md','setup-dataverse.md','setup-customer-insights.md','permissions.md','administrator-guide.md','preflight-example.json'): self.assertIn('references/'+name,z.namelist())
     def test_combined_bundle(self):
         refs=SKILL/'references'
@@ -24,7 +24,7 @@ class PackagingTests(unittest.TestCase):
             out=Path(d)/'demo'; archive=build(refs/'context-example.json',out,refs/'config-example.json',refs/'campaign-config-example.json')
             self.assertTrue(archive.exists())
             with ZipFile(archive) as z:
-                self.assertIsNone(z.testzip()); self.assertIn('START-HERE.md',z.namelist()); self.assertIn('campaign/index.html',z.namelist()); self.assertIn('data/contacts.csv',z.namelist()); self.assertIn('demo-guide.md',z.namelist()); m=json.loads(z.read('bundle-manifest.json')); self.assertFalse(m['nativeDeployment']); self.assertTrue(m['dataValidated'])
+                self.assertIsNone(z.testzip()); self.assertIn('START-HERE.md',z.namelist()); self.assertIn('campaign/index.html',z.namelist()); self.assertIn('data/contacts.csv',z.namelist()); self.assertIn('demo-guide.md',z.namelist()); self.assertIn('native-setup/ci-data.json',z.namelist()); self.assertIn('native-setup/marketing.json',z.namelist()); m=json.loads(z.read('bundle-manifest.json')); self.assertFalse(m['nativeDeployment']); self.assertTrue(m['dataValidated'])
             with self.assertRaises(FileExistsError): build(refs/'context-example.json',out,refs/'config-example.json')
     def test_no_configs_rejected(self):
         with tempfile.TemporaryDirectory() as d:

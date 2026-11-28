@@ -14,3 +14,6 @@ IT muss die Microsoft-Plugins bereitstellen. Bei jedem Tenantwechsel neu verbind
 Schreibe einfach: „Hilf mir, Dynamics Demo Studio für meine Sandbox einzurichten“ oder „Prüfe die Verbindung zur Demo-Umgebung https://example.crm.dynamics.com.“ Der Skill prüft die verfügbaren Werkzeuge und leitet dich durch die Einrichtung, prüft erneut nach Änderungen und formuliert bei Bedarf eine Anfrage an die zuständige IT. Fehlende Marketing-Werkzeuge blockieren keine ansonsten mögliche Sales-Demo. Für Offline-Demos ist keine Verbindung erforderlich. Ein erfolgreicher Preflight erlaubt noch keine Schreiboperationen.
 
 Weitere Hinweise: [Troubleshooting](../.github/skills/dynamics-demo/references/troubleshooting.md), [Administrator Guide](../.github/skills/dynamics-demo/references/administrator-guide.md).
+
+## Marketing, CI Data und Aufräumen
+Der Ordner `native-setup/` enthält die vorbereiteten Konfigurationen für Brand Profiles, Formulare, Events und CI Data. Sage dem Skill: „Führe mich durch die Einrichtung in meiner Sandbox.“ Er erklärt die nativen Schritte und prüft verfügbare Ergebnisse. Diese Konfigurationen sind keine direkt importierbaren Dynamics-Artefakte. Mit „Plane das Aufräumen meiner Demo“ prüft der Skill das ursprüngliche Bereitstellungsprotokoll und erstellt eine separate Löschplanung. Keine automatische Löschung oder Änderung fremder Daten.
