@@ -65,9 +65,21 @@ class RepositoryTests(unittest.TestCase):
             PACKAGE.build()
             for name in ("dynamics-demo-skill.zip", "dynamics-demo-plugin.zip"):
                 with ZipFile(Path(directory) / name) as z:
-                    self.assertEqual(z.read("LICENSE"), expected)
-                    if name == "dynamics-demo-plugin.zip":
-                        self.assertEqual(z.read("skills/dynamics-demo/LICENSE"), expected)
+                    prefix = "skills/dynamics-demo/" if name == "dynamics-demo-plugin.zip" else ""
+                    self.assertEqual(z.read(prefix + "LICENSE.txt"), expected)
+                    self.assertNotIn(prefix + "LICENSE", z.namelist())
+                    for entry in z.infolist():
+                        if not entry.is_dir() and entry.filename.startswith(prefix):
+                            self.assertIn(Path(entry.filename).suffix.lower(), PACKAGE.SKILL_EXTENSIONS)
+
+    def test_extensionless_skill_resources_rejected(self):
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory, patch.object(PACKAGE, "DIST", Path(directory)):
+            with patch.object(PACKAGE, "PACKAGE_FILES", PACKAGE.PACKAGE_FILES + ("LICENSE",)):
+                with self.assertRaisesRegex(ValueError, "Unsupported Copilot skill file extension"):
+                    PACKAGE.build()
+            self.assertFalse((Path(directory) / "dynamics-demo-plugin.zip").exists())
 
     def test_installation_archives_reproducible(self):
         import tempfile

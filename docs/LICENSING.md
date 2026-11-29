@@ -1,6 +1,6 @@
 # Licensing
 
-Dynamics Demo Studio is an independently maintained personal project. The original project software and associated documentation are available under the [MIT License](../LICENSE), including for commercial and professional use, modification and redistribution. Preserve the copyright and license notices in copies or substantial portions of the software. The installation archives include the license.
+Dynamics Demo Studio is an independently maintained personal project. The original project software and associated documentation are available under the [MIT License](../LICENSE), including for commercial and professional use, modification and redistribution. Preserve the copyright and license notices in copies or substantial portions of the software. The installation archives include the unchanged license text as `LICENSE.txt` inside the skill (Microsoft 365 Copilot rejects extensionless skill resources). The repository retains the standard `LICENSE` filename.
 
 ## Scope and third-party rights
 

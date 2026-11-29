@@ -8,6 +8,10 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / ".github/skills/dynamics-demo"
 DIST = ROOT / "dist"
+# Deliberately restrict shipped skill resources to our reviewed subset of
+# Microsoft 365 Copilot-supported extensions. Extensionless LICENSE is rejected.
+SKILL_EXTENSIONS = {".md", ".json", ".py", ".txt"}
+LICENSE_NAME = "LICENSE.txt"
 PACKAGE_FILES = (
     "SKILL.md",
     "schemas/data-v2.schema.json",
@@ -79,11 +83,16 @@ def build(version=None):
         info.external_attr = 0o100644 << 16
         z.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=9)
 
+    def add_resource(z, name, content, prefix=""):
+        if Path(name).suffix.lower() not in SKILL_EXTENSIONS:
+            raise ValueError(f"Unsupported Copilot skill file extension: {name}")
+        add_bytes(z, prefix + name, content)
+
     def add_skill(z, name, prefix=""):
         if name == "SKILL.md":
-            add_bytes(z, prefix + name, skill_text.encode("utf-8"))
+            add_resource(z, name, skill_text.encode("utf-8"), prefix)
         else:
-            add_bytes(z, prefix + name, (SKILL / name).read_bytes())
+            add_resource(z, name, (SKILL / name).read_bytes(), prefix)
 
     license_path = ROOT / "LICENSE"
     if not license_path.is_file() or license_path.is_symlink():
@@ -91,15 +100,16 @@ def build(version=None):
     license_bytes = license_path.read_bytes()
     DIST.mkdir(exist_ok=True)
     for name in PACKAGE_FILES:
+        if Path(name).suffix.lower() not in SKILL_EXTENSIONS:
+            raise ValueError(f"Unsupported Copilot skill file extension: {name}")
         if not (SKILL / name).is_file() or (SKILL / name).is_symlink():
             raise ValueError(f"Missing or unsafe package file: {name}")
     with ZipFile(DIST / "dynamics-demo-skill.zip", "w", ZIP_DEFLATED) as z:
-        add_bytes(z, "LICENSE", license_bytes)
+        add_resource(z, LICENSE_NAME, license_bytes)
         for name in PACKAGE_FILES:
             add_skill(z, name)
     with ZipFile(DIST / "dynamics-demo-plugin.zip", "w", ZIP_DEFLATED) as z:
-        add_bytes(z, "LICENSE", license_bytes)
-        add_bytes(z, "skills/dynamics-demo/LICENSE", license_bytes)
+        add_resource(z, LICENSE_NAME, license_bytes, "skills/dynamics-demo/")
         add_bytes(z, "manifest.json", (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         for name in ("color.png", "outline.png"):
             add_bytes(z, name, (ROOT / "packaging" / name).read_bytes())
