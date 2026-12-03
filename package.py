@@ -116,6 +116,27 @@ def build(version=None):
         for name in PACKAGE_FILES:
             add_skill(z, name, "skills/dynamics-demo/")
 
+    # Separate OpenAI package: retain the reviewed resources, but use an
+    # explicitly offline-only host entry point. Never bundle MCP credentials.
+    openai_manifest = {
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+        "name": "dynamics-demo-studio",
+        "version": version,
+        "description": "Prepare customer-specific Dynamics 365 demos with synthetic data and branded marketing drafts.",
+    }
+    openai_skill = (ROOT / "packaging/openai/SKILL.md").read_text(encoding="utf-8")
+    if openai_skill.count("@VERSION@") != 1:
+        raise ValueError("Expected one OpenAI skill version placeholder")
+    prefix = "skills/dynamics-demo/"
+    with ZipFile(DIST / "dynamics-demo-openai-plugin.zip", "w", ZIP_DEFLATED) as z:
+        add_bytes(z, "plugin.json", (json.dumps(openai_manifest, indent=2) + "\n").encode("utf-8"))
+        add_resource(z, LICENSE_NAME, license_bytes, prefix)
+        for name in PACKAGE_FILES:
+            if name == "SKILL.md":
+                add_resource(z, name, openai_skill.replace("@VERSION@", version).encode("utf-8"), prefix)
+            else:
+                add_skill(z, name, prefix)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", help="Override the development baseline for a release build")
