@@ -44,6 +44,8 @@ Replace the example URL with the customer website. No Dataverse connection is ne
 | Copilot Cowork | `dynamics-demo-plugin-vX.Y.Z.zip` | Shareable plugin; Plugins → Add → Upload; offline preparation and optional native orchestration |
 | GitHub Copilot | `dynamics-demo-skill-vX.Y.Z.zip` | Extract to project or supported personal skill directory; [setup guide](docs/GITHUB-COPILOT.md); no native writes via local adapters in cloud agents |
 
+An experimental offline-only ChatGPT and Codex package can also be built from source; see the [OpenAI pilot guide](docs/OPENAI-PLUGIN.md). It is not yet a published release asset or a verified live integration.
+
 Host availability, licensing and organization policies apply. Installation and sharing in the live Copilot hosts still require acceptance testing.
 
 [German step-by-step guide →](docs/QUICKSTART-DE.md) · [Connection and setup help →](.github/skills/dynamics-demo/references/troubleshooting.md)

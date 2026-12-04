@@ -93,6 +93,32 @@ class RepositoryTests(unittest.TestCase):
             for name in ("dynamics-demo-skill.zip", "dynamics-demo-plugin.zip"):
                 self.assertEqual((base/"first"/name).read_bytes(), (base/"second"/name).read_bytes())
 
+    def test_openai_package(self):
+        import tempfile
+        from unittest.mock import patch
+        from zipfile import ZipFile
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            for name in ("first", "second"):
+                with patch.object(PACKAGE, "DIST", base / name):
+                    PACKAGE.build("0.9.42")
+            name = "dynamics-demo-openai-plugin.zip"
+            self.assertEqual((base / "first" / name).read_bytes(), (base / "second" / name).read_bytes())
+            with ZipFile(base / "first" / name) as z:
+                self.assertIsNone(z.testzip())
+                manifest = json.loads(z.read("plugin.json"))
+                self.assertEqual(manifest["$schema"], "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
+                self.assertEqual(manifest["name"], "dynamics-demo-studio")
+                self.assertEqual(manifest["version"], "0.9.42")
+                prefix = "skills/dynamics-demo/"
+                skill = z.read(prefix + "SKILL.md").decode()
+                self.assertIn("Dynamics Demo Studio — 0.9.42", skill)
+                self.assertIn("offline preparation only", skill)
+                self.assertNotIn("@VERSION@", skill)
+                self.assertEqual(set(z.namelist()), {"plugin.json", prefix + "LICENSE.txt"} |
+                                 {prefix + item for item in PACKAGE.PACKAGE_FILES})
+                self.assertNotIn("mcp.json", z.namelist())
+
     def test_canonical_repository_references(self):
         import subprocess
         canonical = "https://github.com/ganfer/dynamics-demo-studio"
